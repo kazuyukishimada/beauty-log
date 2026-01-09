@@ -1,13 +1,13 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { format } from 'date-fns'
 import { Calendar } from '@/components/ui/calendar'
 import { Checkbox } from '@/components/ui/checkbox'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import DailyLogForm from './daily-log-form'
-import { getDailyLog, getDailyLogsByMonth } from './actions'
+import { getDailyLog, getDailyLogsByMonth, updateRoutineChecklist, getCheckItems } from './actions'
 import { cn } from '@/lib/utils'
 
 interface HomeClientProps {
@@ -15,8 +15,12 @@ interface HomeClientProps {
   initialLogDates?: string[]
 }
 
-const MORNING_ROUTINE = ['洗顔', '化粧水', '乳液', '日焼け止め']
-const EVENING_ROUTINE = ['クレンジング', '洗顔', '化粧水', '乳液', 'クリーム']
+interface CheckItem {
+  id: string
+  label: string
+  category: 'morning' | 'night'
+  sort_order: number
+}
 
 export default function HomeClient({ userId, initialLogDates = [] }: HomeClientProps) {
   const [selectedDate, setSelectedDate] = useState<Date | null>(null)
@@ -31,6 +35,16 @@ export default function HomeClient({ userId, initialLogDates = [] }: HomeClientP
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [currentMonth, setCurrentMonth] = useState(new Date())
   const [routineType, setRoutineType] = useState<'morning' | 'evening'>('morning')
+  const [checkItems, setCheckItems] = useState<CheckItem[]>([])
+  const [morningCheckedItems, setMorningCheckedItems] = useState<Set<string>>(new Set())
+  const [eveningCheckedItems, setEveningCheckedItems] = useState<Set<string>>(new Set())
+  const throttleTimerRef = useRef<NodeJS.Timeout | null>(null)
+  const morningCheckedItemsRef = useRef<Set<string>>(new Set())
+  const eveningCheckedItemsRef = useRef<Set<string>>(new Set())
+
+  // 朝と夜のチェック項目を計算
+  const morningCheckItems = checkItems.filter((item) => item.category === 'morning')
+  const eveningCheckItems = checkItems.filter((item) => item.category === 'night')
 
   const handleDateSelect = async (date: Date | undefined) => {
     if (!date) return
@@ -50,8 +64,31 @@ export default function HomeClient({ userId, initialLogDates = [] }: HomeClientP
         hair_items: logData.hair_items || [],
         memo: logData.memo,
       })
+
+      // チェックリストの状態を復元
+      if (logData.checked_items) {
+        const morningCheckedSet = new Set<string>(logData.checked_items.morning || [])
+        setMorningCheckedItems(morningCheckedSet)
+        morningCheckedItemsRef.current = morningCheckedSet
+
+        const eveningCheckedSet = new Set<string>(logData.checked_items.evening || [])
+        setEveningCheckedItems(eveningCheckedSet)
+        eveningCheckedItemsRef.current = eveningCheckedSet
+      } else {
+        const emptySet = new Set<string>()
+        setMorningCheckedItems(emptySet)
+        setEveningCheckedItems(emptySet)
+        morningCheckedItemsRef.current = emptySet
+        eveningCheckedItemsRef.current = emptySet
+      }
     } else {
       setSelectedLogData(null)
+      // データがない場合は空のセットにリセット
+      const emptySet = new Set<string>()
+      setMorningCheckedItems(emptySet)
+      setEveningCheckedItems(emptySet)
+      morningCheckedItemsRef.current = emptySet
+      eveningCheckedItemsRef.current = emptySet
     }
   }
 
@@ -101,7 +138,132 @@ export default function HomeClient({ userId, initialLogDates = [] }: HomeClientP
     return logDates.includes(dateStr)
   }
 
-  const currentRoutine = routineType === 'morning' ? MORNING_ROUTINE : EVENING_ROUTINE
+  const currentCheckItems = routineType === 'morning' ? morningCheckItems : eveningCheckItems
+  const currentCheckedItems = routineType === 'morning' ? morningCheckedItems : eveningCheckedItems
+
+  // チェック項目を取得
+  useEffect(() => {
+    const loadCheckItems = async () => {
+      const items = await getCheckItems()
+      setCheckItems(items)
+    }
+    
+    loadCheckItems()
+  }, [])
+
+  // 今日の日付のデータを取得してチェックリストの初期状態を復元
+  useEffect(() => {
+    const loadTodayChecklist = async () => {
+      if (checkItems.length === 0) return // チェック項目が読み込まれるまで待つ
+      
+      const today = format(new Date(), 'yyyy-MM-dd')
+      const logData = await getDailyLog(today)
+      
+      if (logData && logData.checked_items) {
+        // 朝のチェック状態を復元
+        const morningCheckedSet = new Set<string>(logData.checked_items.morning || [])
+        setMorningCheckedItems(morningCheckedSet)
+        morningCheckedItemsRef.current = morningCheckedSet
+
+        // 夜のチェック状態を復元
+        const eveningCheckedSet = new Set<string>(logData.checked_items.evening || [])
+        setEveningCheckedItems(eveningCheckedSet)
+        eveningCheckedItemsRef.current = eveningCheckedSet
+      } else {
+        const emptySet = new Set<string>()
+        setMorningCheckedItems(emptySet)
+        setEveningCheckedItems(emptySet)
+        morningCheckedItemsRef.current = emptySet
+        eveningCheckedItemsRef.current = emptySet
+      }
+    }
+    
+    loadTodayChecklist()
+  }, [checkItems])
+
+  // チェックボックスの変更ハンドラー（スロットリング付き）
+  const handleCheckboxChange = (itemId: string, checked: boolean) => {
+    if (routineType === 'morning') {
+      setMorningCheckedItems((prev) => {
+        const newSet = new Set(prev)
+        if (checked) {
+          newSet.add(itemId)
+        } else {
+          newSet.delete(itemId)
+        }
+        // refも更新
+        morningCheckedItemsRef.current = newSet
+        return newSet
+      })
+    } else {
+      setEveningCheckedItems((prev) => {
+        const newSet = new Set(prev)
+        if (checked) {
+          newSet.add(itemId)
+        } else {
+          newSet.delete(itemId)
+        }
+        // refも更新
+        eveningCheckedItemsRef.current = newSet
+        return newSet
+      })
+    }
+
+    // 既存のタイマーをクリア
+    if (throttleTimerRef.current) {
+      clearTimeout(throttleTimerRef.current)
+    }
+
+    // 新しいタイマーを設定（1秒後）
+    throttleTimerRef.current = setTimeout(async () => {
+      // refから最新の状態を取得
+      const currentMorningCheckedItems = morningCheckedItemsRef.current
+      const currentEveningCheckedItems = eveningCheckedItemsRef.current
+      
+      // カレンダーで選択した日付がある場合はその日付、ない場合は今日の日付
+      const targetDate = selectedDate 
+        ? format(selectedDate, 'yyyy-MM-dd')
+        : format(new Date(), 'yyyy-MM-dd')
+      
+      // 項目IDの配列に変換
+      const morningItemIds = Array.from(currentMorningCheckedItems)
+      const eveningItemIds = Array.from(currentEveningCheckedItems)
+      
+      await updateRoutineChecklist(targetDate, {
+        morning: morningItemIds,
+        evening: eveningItemIds,
+      })
+      
+      throttleTimerRef.current = null
+    }, 1000)
+  }
+
+  // クリーンアップ
+  useEffect(() => {
+    return () => {
+      if (throttleTimerRef.current) {
+        clearTimeout(throttleTimerRef.current)
+      }
+    }
+  }, [])
+
+  // チェックリストの説明文を生成
+  const getChecklistDescription = () => {
+    const today = new Date()
+    const todayStr = format(today, 'yyyy-MM-dd')
+    const selectedDateStr = selectedDate ? format(selectedDate, 'yyyy-MM-dd') : null
+    
+    const isToday = selectedDateStr === todayStr || !selectedDate
+    
+    if (isToday) {
+      return routineType === 'morning' ? '今日の朝のスキンケア' : '今日の夜のスキンケア'
+    } else {
+      const dateStr = format(selectedDate!, 'yyyy年M月d日')
+      return routineType === 'morning' 
+        ? `${dateStr}の朝のスキンケア` 
+        : `${dateStr}の夜のスキンケア`
+    }
+  }
 
   return (
     <div className="container mx-auto p-6 space-y-6">
@@ -112,33 +274,31 @@ export default function HomeClient({ userId, initialLogDates = [] }: HomeClientP
             <div>
               <CardTitle>チェックリスト</CardTitle>
               <CardDescription>
-                {routineType === 'morning' ? '今日の朝のスキンケア' : '今日の夜のスキンケア'}
+                {getChecklistDescription()}
               </CardDescription>
             </div>
-            <ToggleGroup
-              type="single"
-              value={routineType}
-              onValueChange={(value) => {
-                if (value === 'morning' || value === 'evening') {
-                  setRoutineType(value)
-                }
-              }}
+            <Button
+              variant="outline"
+              onClick={() => setRoutineType(routineType === 'morning' ? 'evening' : 'morning')}
             >
-              <ToggleGroupItem value="morning">朝ケア</ToggleGroupItem>
-              <ToggleGroupItem value="evening">夜ケア</ToggleGroupItem>
-            </ToggleGroup>
+              {routineType === 'morning' ? '朝ケア' : '夜ケア'}
+            </Button>
           </div>
         </CardHeader>
         <CardContent>
           <div className="flex flex-wrap gap-4">
-            {currentRoutine.map((item) => (
-              <div key={item} className="flex items-center space-x-2">
-                <Checkbox id={`${routineType}-${item}`} />
+            {currentCheckItems.map((item) => (
+              <div key={item.id} className="flex items-center space-x-2">
+                <Checkbox
+                  id={`${routineType}-${item.id}`}
+                  checked={currentCheckedItems.has(item.id)}
+                  onCheckedChange={(checked) => handleCheckboxChange(item.id, checked === true)}
+                />
                 <label
-                  htmlFor={`${routineType}-${item}`}
+                  htmlFor={`${routineType}-${item.id}`}
                   className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                 >
-                  {item}
+                  {item.label}
                 </label>
               </div>
             ))}
