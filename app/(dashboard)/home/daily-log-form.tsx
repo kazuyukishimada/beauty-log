@@ -21,15 +21,18 @@ import {
 interface DailyLogFormProps {
   selectedDate: Date | null
   initialData?: {
-    condition_score: number | null
-    extra_items: string[]
+    face_condition_score: number | null
+    hair_condition_score: number | null
+    face_items: string[]
+    hair_items: string[]
     memo: string | null
   } | null
   onClose: () => void
   onSave?: () => void
 }
 
-const ITEM_OPTIONS = ['化粧水', '乳液', 'クリーム', 'パック', '美容液']
+const FACE_ITEM_OPTIONS = ['化粧水', '乳液', 'クリーム', 'パック', '美容液']
+const HAIR_ITEM_OPTIONS = ['シャンプー', 'リンス', 'コンディショナー', 'ヘアオイル']
 
 export default function DailyLogForm({
   selectedDate,
@@ -37,11 +40,17 @@ export default function DailyLogForm({
   onClose,
   onSave,
 }: DailyLogFormProps) {
-  const [conditionScore, setConditionScore] = useState<string>(
-    initialData?.condition_score?.toString() || ''
+  const [faceConditionScore, setFaceConditionScore] = useState<string>(
+    initialData?.face_condition_score?.toString() || ''
   )
-  const [selectedItems, setSelectedItems] = useState<string[]>(
-    initialData?.extra_items || []
+  const [hairConditionScore, setHairConditionScore] = useState<string>(
+    initialData?.hair_condition_score?.toString() || ''
+  )
+  const [selectedFaceItems, setSelectedFaceItems] = useState<string[]>(
+    initialData?.face_items || []
+  )
+  const [selectedHairItems, setSelectedHairItems] = useState<string[]>(
+    initialData?.hair_items || []
   )
   const [memo, setMemo] = useState(initialData?.memo || '')
   const [state, formAction] = useActionState(
@@ -51,20 +60,34 @@ export default function DailyLogForm({
     null
   )
 
+  // initialDataが変更されたときに状態を同期
+  // これは外部システム（親コンポーネントから渡されるprops）とReactの状態を同期するためのもの
   useEffect(() => {
     if (initialData) {
-      setConditionScore(initialData.condition_score?.toString() || '')
-      setSelectedItems(initialData.extra_items || [])
+      setFaceConditionScore(initialData.face_condition_score?.toString() || '')
+      setHairConditionScore(initialData.hair_condition_score?.toString() || '')
+      setSelectedFaceItems(initialData.face_items || [])
+      setSelectedHairItems(initialData.hair_items || [])
       setMemo(initialData.memo || '')
     } else {
-      setConditionScore('')
-      setSelectedItems([])
+      setFaceConditionScore('')
+      setHairConditionScore('')
+      setSelectedFaceItems([])
+      setSelectedHairItems([])
       setMemo('')
     }
   }, [initialData])
 
-  const handleItemToggle = (item: string) => {
-    setSelectedItems((prev) =>
+  const handleFaceItemToggle = (item: string) => {
+    setSelectedFaceItems((prev) =>
+      prev.includes(item)
+        ? prev.filter((i) => i !== item)
+        : [...prev, item]
+    )
+  }
+
+  const handleHairItemToggle = (item: string) => {
+    setSelectedHairItems((prev) =>
       prev.includes(item)
         ? prev.filter((i) => i !== item)
         : [...prev, item]
@@ -75,12 +98,18 @@ export default function DailyLogForm({
     if (!selectedDate) return
 
     formData.set('logDate', format(selectedDate, 'yyyy-MM-dd'))
-    if (conditionScore) {
-      formData.set('conditionScore', conditionScore)
+    if (faceConditionScore) {
+      formData.set('faceConditionScore', faceConditionScore)
+    }
+    if (hairConditionScore) {
+      formData.set('hairConditionScore', hairConditionScore)
     }
     formData.set('memo', memo)
-    selectedItems.forEach((item) => {
-      formData.append('extraItems', item)
+    selectedFaceItems.forEach((item) => {
+      formData.append('faceItems', item)
+    })
+    selectedHairItems.forEach((item) => {
+      formData.append('hairItems', item)
     })
 
     await formAction(formData)
@@ -110,7 +139,7 @@ export default function DailyLogForm({
         </div>
       </CardHeader>
       <CardContent>
-        <form action={handleSubmit} className="space-y-6">
+        <form action={handleSubmit} className="space-y-10 border-t pt-5">
           {state?.error && (
             <div className="rounded-md bg-destructive/15 p-3 text-sm text-destructive">
               {state.error}
@@ -123,11 +152,11 @@ export default function DailyLogForm({
           )}
 
           <div className="space-y-2">
-            <Label>肌状態</Label>
+            <Label>肌の状態</Label>
             <ToggleGroup
               type="single"
-              value={conditionScore}
-              onValueChange={(value) => setConditionScore(value || '')}
+              value={faceConditionScore}
+              onValueChange={(value) => setFaceConditionScore(value || '')}
             >
               {[1, 2, 3, 4, 5].map((score) => (
                 <ToggleGroupItem key={score} value={score.toString()}>
@@ -138,14 +167,45 @@ export default function DailyLogForm({
           </div>
 
           <div className="space-y-2">
-            <Label>使用アイテム</Label>
+            <Label>スキンケアアイテム</Label>
             <div className="flex flex-wrap gap-2">
-              {ITEM_OPTIONS.map((item) => (
+              {FACE_ITEM_OPTIONS.map((item) => (
                 <Badge
                   key={item}
-                  variant={selectedItems.includes(item) ? 'default' : 'outline'}
+                  variant={selectedFaceItems.includes(item) ? 'default' : 'outline'}
                   className="cursor-pointer"
-                  onClick={() => handleItemToggle(item)}
+                  onClick={() => handleFaceItemToggle(item)}
+                >
+                  {item}
+                </Badge>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label>髪の状態</Label>
+            <ToggleGroup
+              type="single"
+              value={hairConditionScore}
+              onValueChange={(value) => setHairConditionScore(value || '')}
+            >
+              {[1, 2, 3, 4, 5].map((score) => (
+                <ToggleGroupItem key={score} value={score.toString()}>
+                  {score}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          </div>
+
+          <div className="space-y-2">
+            <Label>ヘアケアアイテム</Label>
+            <div className="flex flex-wrap gap-2">
+              {HAIR_ITEM_OPTIONS.map((item) => (
+                <Badge
+                  key={item}
+                  variant={selectedHairItems.includes(item) ? 'default' : 'outline'}
+                  className="cursor-pointer"
+                  onClick={() => handleHairItemToggle(item)}
                 >
                   {item}
                 </Badge>
@@ -160,7 +220,7 @@ export default function DailyLogForm({
               value={memo}
               onChange={(e) => setMemo(e.target.value)}
               placeholder="メモを入力..."
-              rows={4}
+              rows={2}
             />
           </div>
 

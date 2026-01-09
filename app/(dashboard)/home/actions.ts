@@ -23,11 +23,15 @@ export async function saveDailyLog(formData: FormData) {
   }
 
   const logDate = formData.get('logDate') as string
-  const conditionScore = formData.get('conditionScore')
-    ? parseInt(formData.get('conditionScore') as string)
+  const faceConditionScore = formData.get('faceConditionScore')
+    ? parseInt(formData.get('faceConditionScore') as string)
+    : null
+  const hairConditionScore = formData.get('hairConditionScore')
+    ? parseInt(formData.get('hairConditionScore') as string)
     : null
   const memo = formData.get('memo') as string
-  const extraItems = formData.getAll('extraItems') as string[]
+  const faceItems = formData.getAll('faceItems') as string[]
+  const hairItems = formData.getAll('hairItems') as string[]
 
   if (!logDate) {
     return { error: '日付が必要です' }
@@ -44,15 +48,19 @@ export async function saveDailyLog(formData: FormData) {
   const logData: {
     user_id: string
     log_date: string
-    condition_score: number | null
+    face_condition_score: number | null
+    hair_condition_score: number | null
     memo: string | null
-    extra_items: string[]
+    face_items: string[]
+    hair_items: string[]
   } = {
     user_id: user.id,
     log_date: logDate,
-    condition_score: conditionScore,
+    face_condition_score: faceConditionScore,
+    hair_condition_score: hairConditionScore,
     memo: memo || null,
-    extra_items: extraItems,
+    face_items: faceItems,
+    hair_items: hairItems,
   }
 
   if (existingLog) {

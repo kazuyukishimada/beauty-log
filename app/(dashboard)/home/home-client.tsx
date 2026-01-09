@@ -22,8 +22,10 @@ export default function HomeClient({ userId, initialLogDates = [] }: HomeClientP
   const [selectedDate, setSelectedDate] = useState<Date | null>(null)
   const [logDates, setLogDates] = useState<string[]>(initialLogDates)
   const [selectedLogData, setSelectedLogData] = useState<{
-    condition_score: number | null
-    extra_items: string[]
+    face_condition_score: number | null
+    hair_condition_score: number | null
+    face_items: string[]
+    hair_items: string[]
     memo: string | null
   } | null>(null)
   const [isFormOpen, setIsFormOpen] = useState(false)
@@ -39,11 +41,13 @@ export default function HomeClient({ userId, initialLogDates = [] }: HomeClientP
     // 選択した日のデータを取得
     const dateStr = format(date, 'yyyy-MM-dd')
     const logData = await getDailyLog(dateStr)
-    
+
     if (logData) {
       setSelectedLogData({
-        condition_score: logData.condition_score,
-        extra_items: logData.extra_items || [],
+        face_condition_score: logData.face_condition_score ?? null,
+        hair_condition_score: logData.hair_condition_score ?? null,
+        face_items: logData.face_items || [],
+        hair_items: logData.hair_items || [],
         memo: logData.memo,
       })
     } else {
@@ -66,8 +70,10 @@ export default function HomeClient({ userId, initialLogDates = [] }: HomeClientP
       const logData = await getDailyLog(dateStr)
       if (logData) {
         setSelectedLogData({
-          condition_score: logData.condition_score,
-          extra_items: logData.extra_items || [],
+          face_condition_score: logData.face_condition_score ?? null,
+          hair_condition_score: logData.hair_condition_score ?? null,
+          face_items: logData.face_items || [],
+          hair_items: logData.hair_items || [],
           memo: logData.memo,
         })
       }
@@ -99,14 +105,14 @@ export default function HomeClient({ userId, initialLogDates = [] }: HomeClientP
 
   return (
     <div className="container mx-auto p-6 space-y-6">
-      {/* ルーティンチェックリスト */}
+      {/* チェックリスト */}
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle>スキンケアルーティン</CardTitle>
+              <CardTitle>チェックリスト</CardTitle>
               <CardDescription>
-                {routineType === 'morning' ? '今日の朝のスキンケアルーティン' : '今日の夜のスキンケアルーティン'}
+                {routineType === 'morning' ? '今日の朝のスキンケア' : '今日の夜のスキンケア'}
               </CardDescription>
             </div>
             <ToggleGroup
@@ -118,8 +124,8 @@ export default function HomeClient({ userId, initialLogDates = [] }: HomeClientP
                 }
               }}
             >
-              <ToggleGroupItem value="morning">朝のケア</ToggleGroupItem>
-              <ToggleGroupItem value="evening">夜のケア</ToggleGroupItem>
+              <ToggleGroupItem value="morning">朝ケア</ToggleGroupItem>
+              <ToggleGroupItem value="evening">夜ケア</ToggleGroupItem>
             </ToggleGroup>
           </div>
         </CardHeader>
@@ -143,7 +149,10 @@ export default function HomeClient({ userId, initialLogDates = [] }: HomeClientP
       {/* カレンダー */}
       <Card className="w-full">
         <CardHeader>
-          <CardTitle>カレンダー</CardTitle>
+          <CardTitle>記録</CardTitle>
+          <CardDescription>
+            日付を選択してください
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <Calendar
