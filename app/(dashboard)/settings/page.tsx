@@ -6,11 +6,12 @@ export default function SettingsPage() {
       <Card>
         <CardHeader>
           <CardTitle>設定</CardTitle>
-          <CardDescription>アプリケーションの設定を管理します</CardDescription>
+          <CardDescription>アプリケーションの設定を管理します。</CardDescription>
         </CardHeader>
         <CardContent>
           <p className="text-muted-foreground">
             設定画面は今後実装予定です。
+            
           </p>
         </CardContent>
       </Card>

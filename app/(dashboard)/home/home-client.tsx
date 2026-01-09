@@ -4,9 +4,11 @@ import { useState } from 'react'
 import { format } from 'date-fns'
 import { Calendar } from '@/components/ui/calendar'
 import { Checkbox } from '@/components/ui/checkbox'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import DailyLogForm from './daily-log-form'
 import { getDailyLog, getDailyLogsByMonth } from './actions'
+import { cn } from '@/lib/utils'
 
 interface HomeClientProps {
   userId: string
@@ -26,6 +28,7 @@ export default function HomeClient({ userId, initialLogDates = [] }: HomeClientP
   } | null>(null)
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [currentMonth, setCurrentMonth] = useState(new Date())
+  const [routineType, setRoutineType] = useState<'morning' | 'evening'>('morning')
 
   const handleDateSelect = async (date: Date | undefined) => {
     if (!date) return
@@ -92,101 +95,97 @@ export default function HomeClient({ userId, initialLogDates = [] }: HomeClientP
     return logDates.includes(dateStr)
   }
 
+  const currentRoutine = routineType === 'morning' ? MORNING_ROUTINE : EVENING_ROUTINE
+
   return (
     <div className="container mx-auto p-6 space-y-6">
       {/* ルーティンチェックリスト */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Card>
-          <CardHeader>
-            <CardTitle>朝のケア</CardTitle>
-            <CardDescription>今日の朝のスキンケアルーティン</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {MORNING_ROUTINE.map((item) => (
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle>スキンケアルーティン</CardTitle>
+              <CardDescription>
+                {routineType === 'morning' ? '今日の朝のスキンケアルーティン' : '今日の夜のスキンケアルーティン'}
+              </CardDescription>
+            </div>
+            <ToggleGroup
+              type="single"
+              value={routineType}
+              onValueChange={(value) => {
+                if (value === 'morning' || value === 'evening') {
+                  setRoutineType(value)
+                }
+              }}
+            >
+              <ToggleGroupItem value="morning">朝のケア</ToggleGroupItem>
+              <ToggleGroupItem value="evening">夜のケア</ToggleGroupItem>
+            </ToggleGroup>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-wrap gap-4">
+            {currentRoutine.map((item) => (
               <div key={item} className="flex items-center space-x-2">
-                <Checkbox id={`morning-${item}`} />
+                <Checkbox id={`${routineType}-${item}`} />
                 <label
-                  htmlFor={`morning-${item}`}
+                  htmlFor={`${routineType}-${item}`}
                   className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                 >
                   {item}
                 </label>
               </div>
             ))}
-          </CardContent>
-        </Card>
+          </div>
+        </CardContent>
+      </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>夜のケア</CardTitle>
-            <CardDescription>今日の夜のスキンケアルーティン</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {EVENING_ROUTINE.map((item) => (
-              <div key={item} className="flex items-center space-x-2">
-                <Checkbox id={`evening-${item}`} />
-                <label
-                  htmlFor={`evening-${item}`}
-                  className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                >
-                  {item}
-                </label>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-      </div>
+      {/* カレンダー */}
+      <Card className="w-full">
+        <CardHeader>
+          <CardTitle>カレンダー</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Calendar
+            mode="single"
+            selected={selectedDate || undefined}
+            onSelect={handleDateSelect}
+            onMonthChange={handleMonthChange}
+            modifiers={{
+              logged: (date) => isDateLogged(date),
+            }}
+            modifiersClassNames={{
+              logged: 'bg-primary/20 border-primary',
+            }}
+            className="rounded-md border w-full"
+          />
+        </CardContent>
+      </Card>
 
-      {/* カレンダーと入力フォーム */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>カレンダー</CardTitle>
-            <CardDescription>日記を記録した日を確認</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Calendar
-              mode="single"
-              selected={selectedDate || undefined}
-              onSelect={handleDateSelect}
-              onMonthChange={handleMonthChange}
-              modifiers={{
-                logged: (date) => isDateLogged(date),
-              }}
-              modifiersClassNames={{
-                logged: 'bg-primary/20 border-primary',
-              }}
-              className="rounded-md border"
-            />
-          </CardContent>
-        </Card>
-
-        {/* 入力フォーム */}
-        <div className="lg:sticky lg:top-6 lg:h-fit">
-          {isFormOpen && selectedDate ? (
+      {/* 日記入力フォーム（スライドイン） */}
+      {isFormOpen && selectedDate && (
+        <>
+          {/* オーバーレイ */}
+          <div
+            className="fixed inset-0 bg-black/50 z-40 transition-opacity"
+            onClick={handleFormClose}
+          />
+          {/* スライドインするフォーム */}
+          <div
+            className={cn(
+              'fixed right-0 top-0 h-full w-full max-w-md bg-background z-50 shadow-lg transition-transform duration-300 ease-in-out overflow-y-auto',
+              isFormOpen ? 'translate-x-0' : 'translate-x-full'
+            )}
+          >
             <DailyLogForm
               selectedDate={selectedDate}
               initialData={selectedLogData}
               onClose={handleFormClose}
               onSave={handleFormSave}
             />
-          ) : (
-            <Card>
-              <CardHeader>
-                <CardTitle>日記を記録</CardTitle>
-                <CardDescription>
-                  カレンダーから日付を選択して記録を開始
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-muted-foreground">
-                  カレンダーから日付をクリックすると、入力フォームが表示されます。
-                </p>
-              </CardContent>
-            </Card>
-          )}
-        </div>
-      </div>
+          </div>
+        </>
+      )}
     </div>
   )
 }

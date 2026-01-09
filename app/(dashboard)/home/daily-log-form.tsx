@@ -44,7 +44,12 @@ export default function DailyLogForm({
     initialData?.extra_items || []
   )
   const [memo, setMemo] = useState(initialData?.memo || '')
-  const [state, formAction] = useActionState(saveDailyLog, null)
+  const [state, formAction] = useActionState(
+    async (prevState: { error?: string; success?: boolean } | null, formData: FormData) => {
+      return await saveDailyLog(formData)
+    },
+    null
+  )
 
   useEffect(() => {
     if (initialData) {
@@ -78,20 +83,23 @@ export default function DailyLogForm({
       formData.append('extraItems', item)
     })
 
-    const result = await formAction(formData)
-    if (result?.success && onSave) {
+    await formAction(formData)
+  }
+
+  useEffect(() => {
+    if (state?.success && onSave) {
       onSave()
     }
-  }
+  }, [state?.success, onSave])
 
   if (!selectedDate) return null
 
   return (
-    <Card className="w-full max-w-md h-full">
+    <Card className="w-full h-full border-0 rounded-none shadow-none">
       <CardHeader>
         <div className="flex items-center justify-between">
           <div>
-            <CardTitle>日記を記録</CardTitle>
+            <CardTitle>記録を入力</CardTitle>
             <CardDescription>
               {format(selectedDate, 'yyyy年M月d日(E)', { locale: ja })}
             </CardDescription>
