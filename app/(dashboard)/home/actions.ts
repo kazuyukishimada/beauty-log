@@ -3,6 +3,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 
+// ログアウト
 export async function logout() {
   const supabase = await createClient()
   const { error } = await supabase.auth.signOut()
@@ -12,12 +13,12 @@ export async function logout() {
   redirect('/login')
 }
 
+// 保存
 export async function saveDailyLog(formData: FormData) {
   const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
-
   if (!user) {
     return { error: '認証が必要です' }
   }
@@ -29,15 +30,23 @@ export async function saveDailyLog(formData: FormData) {
   const hairConditionScore = formData.get('hairConditionScore')
     ? parseInt(formData.get('hairConditionScore') as string)
     : null
-  const memo = formData.get('memo') as string
   const faceItems = formData.getAll('faceItems') as string[]
   const hairItems = formData.getAll('hairItems') as string[]
+  const memo = formData.get('memo') as string
 
   if (!logDate) {
     return { error: '日付が必要です' }
   }
 
-  // 既存のレコードを確認
+  // バリデーション
+  if (!faceConditionScore) {
+    return { error: '肌の状態を選択してください' }
+  }
+  if (!hairConditionScore) {
+    return { error: '髪の状態を選択してください' }
+  }
+
+  // 既存レコード確認
   const { data: existingLog } = await supabase
     .from('daily_logs')
     .select('id')
@@ -69,14 +78,12 @@ export async function saveDailyLog(formData: FormData) {
       .from('daily_logs')
       .update(logData)
       .eq('id', existingLog.id)
-
     if (error) {
       return { error: error.message }
     }
   } else {
-    // 新規作成
+    // 新規登録
     const { error } = await supabase.from('daily_logs').insert(logData)
-
     if (error) {
       return { error: error.message }
     }
@@ -85,12 +92,12 @@ export async function saveDailyLog(formData: FormData) {
   return { success: true }
 }
 
+// 日付別データ取得
 export async function getDailyLog(logDate: string) {
   const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
-
   if (!user) {
     return null
   }
@@ -109,12 +116,12 @@ export async function getDailyLog(logDate: string) {
   return data
 }
 
+// 月別データ取得
 export async function getDailyLogsByMonth(year: number, month: number) {
   const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
-
   if (!user) {
     return []
   }

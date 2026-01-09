@@ -94,6 +94,7 @@ export default function DailyLogForm({
     )
   }
 
+  // 保存ボタン押下処理
   const handleSubmit = async (formData: FormData) => {
     if (!selectedDate) return
 
@@ -227,9 +228,6 @@ export default function DailyLogForm({
           <div className="flex gap-2">
             <Button type="submit" className="flex-1">
               保存
-            </Button>
-            <Button type="button" variant="outline" onClick={onClose}>
-              キャンセル
             </Button>
           </div>
         </form>

@@ -164,7 +164,7 @@ export default function HomeClient({ userId, initialLogDates = [] }: HomeClientP
               logged: (date) => isDateLogged(date),
             }}
             modifiersClassNames={{
-              logged: 'bg-primary/20 border-primary',
+              logged: 'bg-sky-200 border-sky-300',
             }}
             className="rounded-md border w-full"
           />
