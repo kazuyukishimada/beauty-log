@@ -7,11 +7,10 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import DailyLogForm from './daily-log-form'
-import { getDailyLog, getDailyLogsByMonth, updateRoutineChecklist, getCheckItems } from './actions'
+import { getDailyLog, getDailyLogsByMonth, updateRoutineChecklist, getCheckItems, getTodayCompletionRate } from './actions'
 import { cn } from '@/lib/utils'
 
 interface HomeClientProps {
-  userId: string
   initialLogDates?: string[]
 }
 
@@ -22,7 +21,59 @@ interface CheckItem {
   sort_order: number
 }
 
-export default function HomeClient({ userId, initialLogDates = [] }: HomeClientProps) {
+// 円グラフコンポーネント
+const CircularProgress = ({ rate }: { rate: number }) => {
+  const size = 120
+  const strokeWidth = 10
+  const radius = (size - strokeWidth) / 2
+  const circumference = 2 * Math.PI * radius
+  const offset = circumference - (rate / 100) * circumference
+
+  // 達成率に応じて色を変更
+  const getColor = () => {
+    if (rate >= 80) return 'stroke-green-500'
+    if (rate >= 50) return 'stroke-yellow-500'
+    return 'stroke-red-500'
+  }
+
+  return (
+    <div className="relative flex items-center justify-center">
+      <svg width={size} height={size} className="transform -rotate-90">
+        {/* 背景の円 */}
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          stroke="currentColor"
+          strokeWidth={strokeWidth}
+          fill="none"
+          className="text-gray-200 dark:text-gray-700"
+        />
+        {/* プログレスバーの円 */}
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          stroke="currentColor"
+          strokeWidth={strokeWidth}
+          fill="none"
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+          strokeLinecap="round"
+          className={getColor()}
+          style={{
+            transition: 'stroke-dashoffset 0.5s ease-in-out',
+          }}
+        />
+      </svg>
+      <div className="absolute inset-0 flex items-center justify-center">
+        <span className="text-2xl font-bold">{rate}%</span>
+      </div>
+    </div>
+  )
+}
+
+export default function HomeClient({ initialLogDates = [] }: HomeClientProps) {
   const [selectedDate, setSelectedDate] = useState<Date | null>(null)
   const [logDates, setLogDates] = useState<string[]>(initialLogDates)
   const [selectedLogData, setSelectedLogData] = useState<{
@@ -38,6 +89,11 @@ export default function HomeClient({ userId, initialLogDates = [] }: HomeClientP
   const [checkItems, setCheckItems] = useState<CheckItem[]>([])
   const [morningCheckedItems, setMorningCheckedItems] = useState<Set<string>>(new Set())
   const [eveningCheckedItems, setEveningCheckedItems] = useState<Set<string>>(new Set())
+  const [completionRate, setCompletionRate] = useState<{
+    completionRate: number
+    checkedCount: number
+    totalCount: number
+  } | null>(null)
   const throttleTimerRef = useRef<NodeJS.Timeout | null>(null)
   const morningCheckedItemsRef = useRef<Set<string>>(new Set())
   const eveningCheckedItemsRef = useRef<Set<string>>(new Set())
@@ -181,6 +237,18 @@ export default function HomeClient({ userId, initialLogDates = [] }: HomeClientP
     loadTodayChecklist()
   }, [checkItems])
 
+  // 達成率を取得
+  useEffect(() => {
+    const loadCompletionRate = async () => {
+      const rate = await getTodayCompletionRate()
+      if (rate && !('error' in rate)) {
+        setCompletionRate(rate)
+      }
+    }
+    
+    loadCompletionRate()
+  }, [])
+
   // チェックボックスの変更ハンドラー（スロットリング付き）
   const handleCheckboxChange = (itemId: string, checked: boolean) => {
     if (routineType === 'morning') {
@@ -234,6 +302,15 @@ export default function HomeClient({ userId, initialLogDates = [] }: HomeClientP
         evening: eveningItemIds,
       })
       
+      // 達成率を再取得（本日のデータのみ）
+      const today = format(new Date(), 'yyyy-MM-dd')
+      if (targetDate === today) {
+        const rate = await getTodayCompletionRate()
+        if (rate && !('error' in rate)) {
+          setCompletionRate(rate)
+        }
+      }
+      
       throttleTimerRef.current = null
     }, 1000)
   }
@@ -267,44 +344,72 @@ export default function HomeClient({ userId, initialLogDates = [] }: HomeClientP
 
   return (
     <div className="container mx-auto p-6 space-y-6">
-      {/* チェックリスト */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <div>
-              <CardTitle>チェックリスト</CardTitle>
-              <CardDescription>
-                {getChecklistDescription()}
-              </CardDescription>
-            </div>
-            <Button
-              variant="outline"
-              onClick={() => setRoutineType(routineType === 'morning' ? 'evening' : 'morning')}
-            >
-              {routineType === 'morning' ? '朝ケア' : '夜ケア'}
-            </Button>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-wrap gap-4">
-            {currentCheckItems.map((item) => (
-              <div key={item.id} className="flex items-center space-x-2">
-                <Checkbox
-                  id={`${routineType}-${item.id}`}
-                  checked={currentCheckedItems.has(item.id)}
-                  onCheckedChange={(checked) => handleCheckboxChange(item.id, checked === true)}
-                />
-                <label
-                  htmlFor={`${routineType}-${item.id}`}
-                  className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                >
-                  {item.label}
-                </label>
+      <div className="flex flex-row gap-4 w-full">
+        {/* チェックリスト */}
+        <Card className="w-2/3">
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle>チェックリスト</CardTitle>
+                <CardDescription>
+                  {getChecklistDescription()}
+                </CardDescription>
               </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+              <Button
+                variant="outline"
+                onClick={() => setRoutineType(routineType === 'morning' ? 'evening' : 'morning')}
+              >
+                {routineType === 'morning' ? '夜ケアに切替' : '朝ケアに切替'}
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-wrap gap-4">
+              {currentCheckItems.map((item) => (
+                <div key={item.id} className="flex items-center space-x-2">
+                  <Checkbox
+                    id={`${routineType}-${item.id}`}
+                    checked={currentCheckedItems.has(item.id)}
+                    onCheckedChange={(checked) => handleCheckboxChange(item.id, checked === true)}
+                  />
+                  <label
+                    htmlFor={`${routineType}-${item.id}`}
+                    className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                  >
+                    {item.label}
+                  </label>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* 達成率 */}
+        <Card className="w-1/3">
+          <CardHeader>
+            <CardTitle>達成率</CardTitle>
+            <CardDescription>今日の朝と夜のチェックリスト</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-col items-center justify-center gap-4 py-4">
+              {completionRate ? (
+                <>
+                  <div className="relative">
+                    <CircularProgress rate={completionRate.completionRate} />
+                  </div>
+                  <div className="text-center text-sm text-muted-foreground">
+                    <div>
+                      {completionRate.checkedCount} / {completionRate.totalCount} 項目完了
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <div className="text-muted-foreground">読み込み中...</div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
 
       {/* カレンダー */}
       <Card className="w-full">

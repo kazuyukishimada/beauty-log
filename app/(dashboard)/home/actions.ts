@@ -290,3 +290,58 @@ export async function updateRoutineChecklist(
 
   return { success: true }
 }
+
+// 本日の達成率取得
+export async function getTodayCompletionRate() {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) {
+    return { error: '認証が必要です' }
+  }
+
+  // 本日の日付を取得
+  const today = new Date().toISOString().split('T')[0]
+
+  // 朝と夜の項目の総数を取得
+  const { data: totalItems, error: totalItemsError, count: totalCount } = await supabase
+    .from('check_items')
+    .select('id', { count: 'exact', head: true })
+    .or(`user_id.is.null,user_id.eq.${user.id}`)
+    .in('category', ['morning', 'night'])
+
+  if (totalItemsError) {
+    return { error: totalItemsError.message }
+  }
+
+  const total = totalCount || 0
+
+  if (total === 0) {
+    return { completionRate: 0, checkedCount: 0, totalCount: 0 }
+  }
+
+  // 本日のチェック済み項目数を取得
+  const { data: checkedLogs, error: checkedLogsError } = await supabase
+    .from('check_logs')
+    .select('item_id')
+    .eq('user_id', user.id)
+    .eq('log_date', today)
+
+  if (checkedLogsError) {
+    return { error: checkedLogsError.message }
+  }
+
+  // 重複を排除してチェック済み項目数を計算
+  const checkedItemIds = new Set(checkedLogs?.map((log) => log.item_id) || [])
+  const checkedCount = checkedItemIds.size
+
+  // 達成率を計算（0-100%）
+  const completionRate = Math.round((checkedCount / total) * 100)
+
+  return {
+    completionRate,
+    checkedCount,
+    totalCount: total,
+  }
+}
