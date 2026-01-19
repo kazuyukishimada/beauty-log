@@ -23,7 +23,18 @@ interface CheckItem {
 
 // 円グラフコンポーネント
 const CircularProgress = ({ rate }: { rate: number }) => {
-  const size = 120
+  const [size, setSize] = useState(100)
+  
+  useEffect(() => {
+    const updateSize = () => {
+      setSize(window.innerWidth >= 768 ? 120 : 100)
+    }
+    
+    updateSize()
+    window.addEventListener('resize', updateSize)
+    return () => window.removeEventListener('resize', updateSize)
+  }, [])
+  
   const strokeWidth = 10
   const radius = (size - strokeWidth) / 2
   const circumference = 2 * Math.PI * radius
@@ -67,7 +78,7 @@ const CircularProgress = ({ rate }: { rate: number }) => {
         />
       </svg>
       <div className="absolute inset-0 flex items-center justify-center">
-        <span className="text-2xl font-bold">{rate}%</span>
+        <span className="text-xl md:text-2xl font-bold">{rate}%</span>
       </div>
     </div>
   )
@@ -343,15 +354,15 @@ export default function HomeClient({ initialLogDates = [] }: HomeClientProps) {
   }
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
-      <div className="flex flex-row gap-4 w-full">
+    <div className="container mx-auto p-4 md:p-6 space-y-4 md:space-y-6">
+      <div className="flex flex-col md:flex-row gap-4 w-full">
         {/* チェックリスト */}
-        <Card className="w-2/3">
+        <Card className="w-full md:w-2/3">
           <CardHeader>
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-2 md:gap-0">
               <div>
-                <CardTitle>チェックリスト</CardTitle>
-                <CardDescription>
+                <CardTitle className="text-lg md:text-xl">チェックリスト</CardTitle>
+                <CardDescription className="text-xs md:text-sm">
                   {getChecklistDescription()}
                 </CardDescription>
               </div>
@@ -374,7 +385,7 @@ export default function HomeClient({ initialLogDates = [] }: HomeClientProps) {
                   />
                   <label
                     htmlFor={`${routineType}-${item.id}`}
-                    className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                    className="text-xs md:text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                   >
                     {item.label}
                   </label>
@@ -385,10 +396,10 @@ export default function HomeClient({ initialLogDates = [] }: HomeClientProps) {
         </Card>
 
         {/* 達成率 */}
-        <Card className="w-1/3">
+        <Card className="w-full md:w-1/3">
           <CardHeader>
-            <CardTitle>達成率</CardTitle>
-            <CardDescription>今日の朝と夜のチェックリスト</CardDescription>
+            <CardTitle className="text-lg md:text-xl">達成率</CardTitle>
+            <CardDescription className="text-xs md:text-sm">今日の朝と夜のチェックリスト</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="flex flex-col items-center justify-center gap-4 py-4">
@@ -397,14 +408,14 @@ export default function HomeClient({ initialLogDates = [] }: HomeClientProps) {
                   <div className="relative">
                     <CircularProgress rate={completionRate.completionRate} />
                   </div>
-                  <div className="text-center text-sm text-muted-foreground">
+                  <div className="text-center text-xs md:text-sm text-muted-foreground">
                     <div>
                       {completionRate.checkedCount} / {completionRate.totalCount} 項目完了
                     </div>
                   </div>
                 </>
               ) : (
-                <div className="text-muted-foreground">読み込み中...</div>
+                <div className="text-xs md:text-sm text-muted-foreground">読み込み中...</div>
               )}
             </div>
           </CardContent>
@@ -414,8 +425,8 @@ export default function HomeClient({ initialLogDates = [] }: HomeClientProps) {
       {/* カレンダー */}
       <Card className="w-full">
         <CardHeader>
-          <CardTitle>記録</CardTitle>
-          <CardDescription>
+          <CardTitle className="text-lg md:text-xl">記録</CardTitle>
+          <CardDescription className="text-xs md:text-sm">
             日付を選択してください
           </CardDescription>
         </CardHeader>
