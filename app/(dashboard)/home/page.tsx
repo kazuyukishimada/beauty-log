@@ -20,5 +20,5 @@ export default async function HomePage() {
   const month = now.getMonth() + 1
   const initialLogDates = await getDailyLogsByMonth(year, month)
 
-  return <HomeClient userId={user.id} initialLogDates={initialLogDates} />
+  return <HomeClient initialLogDates={initialLogDates} />
 }
