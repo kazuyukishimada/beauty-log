@@ -13,7 +13,7 @@ export async function logout() {
   redirect('/login')
 }
 
-// 保存
+// デイリーログ保存
 export async function saveDailyLog(formData: FormData) {
   const supabase = await createClient()
   const {
@@ -113,88 +113,7 @@ export async function getDailyLog(logDate: string) {
     return null
   }
 
-  // check_logsテーブルから選択された項目を取得
-  const { data: checkLogs, error: checkLogsError } = await supabase
-    .from('check_logs')
-    .select(`
-      item_id,
-      check_items!inner (
-        category
-      )
-    `)
-    .eq('user_id', user.id)
-    .eq('log_date', logDate)
-
-  if (checkLogsError) {
-    // check_logsの取得エラーは無視して続行
-    return {
-      ...data,
-      checked_items: {
-        morning: [],
-        evening: [],
-      },
-    }
-  }
-
-  // 朝と夜の項目IDを分ける
-  const morningItemIds: string[] = []
-  const eveningItemIds: string[] = []
-
-  if (checkLogs) {
-    for (const log of checkLogs) {
-      // check_itemsはオブジェクトとして返される
-      const checkItem = log.check_items as unknown as { category: string } | { category: string }[]
-      const item = Array.isArray(checkItem) ? checkItem[0] : checkItem
-      
-      if (item && item.category === 'morning') {
-        morningItemIds.push(log.item_id)
-      } else if (item && item.category === 'night') {
-        eveningItemIds.push(log.item_id)
-      }
-    }
-  }
-
-  return {
-    ...data,
-    checked_items: {
-      morning: morningItemIds,
-      evening: eveningItemIds,
-    },
-  }
-}
-
-// チェック項目取得
-export async function getCheckItems(category?: 'morning' | 'night') {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) {
-    return []
-  }
-
-  let query = supabase
-    .from('check_items')
-    .select('id, label, category, sort_order')
-    .or(`user_id.is.null,user_id.eq.${user.id}`)
-    .order('sort_order', { ascending: true })
-
-  if (category) {
-    query = query.eq('category', category)
-  }
-
-  const { data, error } = await query
-
-  if (error || !data) {
-    return []
-  }
-
-  return data.map((item) => ({
-    id: item.id,
-    label: item.label,
-    category: item.category as 'morning' | 'night',
-    sort_order: item.sort_order,
-  }))
+  return data
 }
 
 // 月別データ取得
@@ -225,8 +144,57 @@ export async function getDailyLogsByMonth(year: number, month: number) {
   return data.map((log) => log.log_date)
 }
 
-// チェックリスト更新
-export async function updateRoutineChecklist(
+// ユーザー選択項目取得（settingsと共通のロジック）
+export async function getUserCheckItems(category?: 'morning' | 'night') {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) {
+    return []
+  }
+
+  let query = supabase
+    .from('user_check_items')
+    .select(`
+      id,
+      master_item_id,
+      category,
+      sort_order,
+      mst_check_items!inner (
+        id,
+        label
+      )
+    `)
+    .eq('user_id', user.id)
+    .order('sort_order', { ascending: true })
+
+  if (category) {
+    query = query.eq('category', category)
+  }
+
+  const { data, error } = await query
+
+  if (error || !data) {
+    return []
+  }
+
+  return data.map((item) => {
+    const master = item.mst_check_items as unknown as { id: string; label: string } | { id: string; label: string }[]
+    const masterItem = Array.isArray(master) ? master[0] : master
+
+    return {
+      id: item.id,
+      master_item_id: item.master_item_id,
+      label: masterItem?.label || '',
+      category: item.category as 'morning' | 'night',
+      sort_order: item.sort_order,
+    }
+  })
+}
+
+// チェックログ更新
+export async function updateCheckLogs(
   logDate: string,
   checkedItemIds: { morning: string[]; evening: string[] }
 ) {
@@ -242,6 +210,9 @@ export async function updateRoutineChecklist(
     return { error: '日付が必要です' }
   }
 
+  // デバッグ用ログ（必要に応じて削除）
+  console.log('[updateCheckLogs] start', { logDate, checkedItemIds })
+
   // 指定日付の既存のcheck_logsを削除（該当ユーザーのみ）
   const { error: deleteError } = await supabase
     .from('check_logs')
@@ -250,31 +221,32 @@ export async function updateRoutineChecklist(
     .eq('log_date', logDate)
 
   if (deleteError) {
+    console.error('[updateCheckLogs] deleteError', deleteError)
     return { error: deleteError.message }
   }
 
   // 新しいcheck_logsレコードを一括挿入
   const logsToInsert: {
-    item_id: string
-    log_date: string
     user_id: string
+    master_item_id: string
+    log_date: string
   }[] = []
 
   // 朝の項目
-  for (const itemId of checkedItemIds.morning) {
+  for (const masterItemId of checkedItemIds.morning) {
     logsToInsert.push({
-      item_id: itemId,
-      log_date: logDate,
       user_id: user.id,
+      item_id: masterItemId,
+      log_date: logDate,
     })
   }
 
   // 夜の項目
-  for (const itemId of checkedItemIds.evening) {
+  for (const masterItemId of checkedItemIds.evening) {
     logsToInsert.push({
-      item_id: itemId,
-      log_date: logDate,
       user_id: user.id,
+      item_id: masterItemId,
+      log_date: logDate,
     })
   }
 
@@ -284,15 +256,73 @@ export async function updateRoutineChecklist(
       .insert(logsToInsert)
 
     if (insertError) {
+      console.error('[updateCheckLogs] insertError', insertError, { logsToInsert })
       return { error: insertError.message }
     }
   }
 
+  console.log('[updateCheckLogs] success', { count: logsToInsert.length })
   return { success: true }
 }
 
+// チェックログ取得
+export async function getCheckLogs(logDate: string) {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) {
+    return { morning: [], evening: [] }
+  }
+
+  console.log('[getCheckLogs] start', { logDate, userId: user.id })
+
+  const { data: checkLogs, error } = await supabase
+    .from('check_logs')
+    .select(`
+      item_id,
+      mst_check_items!inner (
+        category
+      )
+    `)
+    .eq('user_id', user.id)
+    .eq('log_date', logDate)
+
+  if (error || !checkLogs) {
+    if (error) {
+      console.error('[getCheckLogs] error', error)
+    }
+    return { morning: [], evening: [] }
+  }
+
+  // 朝と夜の項目IDを分ける
+  const morningItemIds: string[] = []
+  const eveningItemIds: string[] = []
+
+  for (const log of checkLogs) {
+    const checkItem = log.mst_check_items as unknown as { category: string } | { category: string }[]
+    const item = Array.isArray(checkItem) ? checkItem[0] : checkItem
+
+    if (item && item.category === 'morning') {
+      morningItemIds.push(log.item_id)
+    } else if (item && item.category === 'night') {
+      eveningItemIds.push(log.item_id)
+    }
+  }
+
+  console.log('[getCheckLogs] result', {
+    morningCount: morningItemIds.length,
+    eveningCount: eveningItemIds.length,
+  })
+
+  return {
+    morning: morningItemIds,
+    evening: eveningItemIds,
+  }
+}
+
 // 本日の達成率取得
-export async function getTodayCompletionRate() {
+export async function getTodayCompletionRate(logDate?: string) {
   const supabase = await createClient()
   const {
     data: { user },
@@ -301,23 +331,26 @@ export async function getTodayCompletionRate() {
     return { error: '認証が必要です' }
   }
 
-  // 本日の日付を取得
-  const today = new Date().toISOString().split('T')[0]
+  console.log('[getTodayCompletionRate] start', { userId: user.id })
 
-  // 朝と夜の項目の総数を取得
-  const { data: totalItems, error: totalItemsError, count: totalCount } = await supabase
-    .from('check_items')
+  // 日付はクライアント側のローカル日付を優先し、未指定時のみサーバー日付を使用
+  const targetDate = logDate || new Date().toISOString().split('T')[0]
+
+  // ユーザー選択項目の総数を取得
+  const { error: totalItemsError, count: totalCount } = await supabase
+    .from('user_check_items')
     .select('id', { count: 'exact', head: true })
-    .or(`user_id.is.null,user_id.eq.${user.id}`)
-    .in('category', ['morning', 'night'])
+    .eq('user_id', user.id)
 
   if (totalItemsError) {
+    console.error('[getTodayCompletionRate] totalItemsError', totalItemsError)
     return { error: totalItemsError.message }
   }
 
   const total = totalCount || 0
 
   if (total === 0) {
+    console.log('[getTodayCompletionRate] no user_check_items')
     return { completionRate: 0, checkedCount: 0, totalCount: 0 }
   }
 
@@ -326,9 +359,10 @@ export async function getTodayCompletionRate() {
     .from('check_logs')
     .select('item_id')
     .eq('user_id', user.id)
-    .eq('log_date', today)
+    .eq('log_date', targetDate)
 
   if (checkedLogsError) {
+    console.error('[getTodayCompletionRate] checkedLogsError', checkedLogsError)
     return { error: checkedLogsError.message }
   }
 
@@ -339,9 +373,12 @@ export async function getTodayCompletionRate() {
   // 達成率を計算（0-100%）
   const completionRate = Math.round((checkedCount / total) * 100)
 
-  return {
+  const result = {
     completionRate,
     checkedCount,
     totalCount: total,
   }
+
+  console.log('[getTodayCompletionRate] result', result)
+  return result
 }

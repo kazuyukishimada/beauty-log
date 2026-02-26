@@ -1,20 +1,24 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { createClient } from '@/lib/supabase/server'
+import { redirect } from 'next/navigation'
+import { getCheckItemMasters, getUserCheckItems } from './actions'
+import SettingsClient from './settings-client'
 
-export default function SettingsPage() {
-  return (
-    <div className="container mx-auto p-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>設定</CardTitle>
-          <CardDescription>アプリケーションの設定を管理します。</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <p className="text-muted-foreground">
-            設定画面は今後実装予定です。
-            
-          </p>
-        </CardContent>
-      </Card>
-    </div>
-  )
+export default async function SettingsPage() {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  // Middlewareで保護されているため、このチェックは念のため
+  if (!user) {
+    redirect('/login')
+  }
+
+  // マスタ項目とユーザー選択項目を取得
+  const [masters, userItems] = await Promise.all([
+    getCheckItemMasters(),
+    getUserCheckItems(),
+  ])
+
+  return <SettingsClient initialMasters={masters} initialUserItems={userItems} />
 }

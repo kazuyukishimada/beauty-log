@@ -1,0 +1,147 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import { format } from 'date-fns'
+import { Calendar } from '@/components/ui/calendar'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { cn } from '@/lib/utils'
+import DailyLogForm from '../daily-log-form'
+import { getDailyLog, getDailyLogsByMonth } from '../actions'
+
+interface DailyLogSectionProps {
+  initialLogDates?: string[]
+}
+
+export function DailyLogSection({ initialLogDates = [] }: DailyLogSectionProps) {
+  const [selectedDate, setSelectedDate] = useState<Date | null>(null)
+  const [logDates, setLogDates] = useState<string[]>(initialLogDates)
+  const [selectedLogData, setSelectedLogData] = useState<{
+    face_condition_score: number | null
+    hair_condition_score: number | null
+    face_items: string[]
+    hair_items: string[]
+    memo: string | null
+  } | null>(null)
+  const [isFormOpen, setIsFormOpen] = useState(false)
+  const [currentMonth, setCurrentMonth] = useState(new Date())
+
+  const handleDateSelect = async (date: Date | undefined) => {
+    if (!date) return
+
+    setSelectedDate(date)
+    setIsFormOpen(true)
+
+    // 選択した日のデータを取得
+    const dateStr = format(date, 'yyyy-MM-dd')
+    const logData = await getDailyLog(dateStr)
+
+    if (logData) {
+      setSelectedLogData({
+        face_condition_score: logData.face_condition_score ?? null,
+        hair_condition_score: logData.hair_condition_score ?? null,
+        face_items: logData.face_items || [],
+        hair_items: logData.hair_items || [],
+        memo: logData.memo,
+      })
+    } else {
+      setSelectedLogData(null)
+    }
+  }
+
+  const handleFormClose = () => {
+    setIsFormOpen(false)
+    setSelectedDate(null)
+    setSelectedLogData(null)
+  }
+
+  const refreshMonthData = async (baseDate: Date) => {
+    const year = baseDate.getFullYear()
+    const month = baseDate.getMonth() + 1
+    const dates = await getDailyLogsByMonth(year, month)
+    setLogDates(dates)
+  }
+
+  const handleFormSave = async () => {
+    // 保存後にデータを再取得
+    await refreshMonthData(currentMonth)
+    // 選択した日のデータも再取得
+    if (selectedDate) {
+      const dateStr = format(selectedDate, 'yyyy-MM-dd')
+      const logData = await getDailyLog(dateStr)
+      if (logData) {
+        setSelectedLogData({
+          face_condition_score: logData.face_condition_score ?? null,
+          hair_condition_score: logData.hair_condition_score ?? null,
+          face_items: logData.face_items || [],
+          hair_items: logData.hair_items || [],
+          memo: logData.memo,
+        })
+      }
+    }
+  }
+
+  const handleMonthChange = async (date: Date) => {
+    setCurrentMonth(date)
+    await refreshMonthData(date)
+  }
+
+  // カレンダーの日付に記録があるかチェック
+  const isDateLogged = (date: Date) => {
+    const dateStr = format(date, 'yyyy-MM-dd')
+    return logDates.includes(dateStr)
+  }
+
+  return (
+    <>
+      <Card className="w-full">
+        <CardHeader>
+          <CardTitle className="text-lg md:text-xl">記録</CardTitle>
+          <CardDescription className="text-xs md:text-sm">
+            日付を選択してください
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Calendar
+            mode="single"
+            selected={selectedDate || undefined}
+            onSelect={handleDateSelect}
+            onMonthChange={handleMonthChange}
+            modifiers={{
+              logged: (date) => isDateLogged(date),
+            }}
+            modifiersClassNames={{
+              logged: 'bg-sky-200 border-sky-300',
+            }}
+            className="rounded-md border w-full"
+          />
+        </CardContent>
+      </Card>
+
+      {/* 日記入力フォーム（スライドイン） */}
+      {isFormOpen && selectedDate && (
+        <>
+          {/* オーバーレイ */}
+          <div
+            className="fixed inset-0 bg-black/50 z-40 transition-opacity"
+            onClick={handleFormClose}
+          />
+          {/* スライドインするフォーム */}
+          <div
+            className={cn(
+              'fixed right-0 top-0 h-full w-full max-w-md bg-background z-50 shadow-lg transition-transform duration-300 ease-in-out overflow-y-auto',
+              isFormOpen ? 'translate-x-0' : 'translate-x-full'
+            )}
+          >
+            <DailyLogForm
+              selectedDate={selectedDate}
+              initialData={selectedLogData}
+              onClose={handleFormClose}
+              onSave={handleFormSave}
+            />
+          </div>
+        </>
+      )}
+    </>
+  )
+}
+
