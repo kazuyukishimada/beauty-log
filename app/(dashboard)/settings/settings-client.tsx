@@ -1,0 +1,258 @@
+'use client'
+
+import { useState, useEffect } from 'react'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { ArrowUp, ArrowDown, Save } from 'lucide-react'
+import { getCheckItemMasters, getUserCheckItems, saveUserCheckItems } from './actions'
+
+interface CheckItemMaster {
+  id: string
+  label: string
+  category: 'morning' | 'night'
+  sort_order: number
+}
+
+interface UserCheckItem {
+  id: string
+  master_item_id: string
+  label: string
+  category: 'morning' | 'night'
+  sort_order: number
+}
+
+interface SettingsClientProps {
+  initialMasters: CheckItemMaster[]
+  initialUserItems: UserCheckItem[]
+}
+
+export default function SettingsClient({ initialMasters, initialUserItems }: SettingsClientProps) {
+  const [category, setCategory] = useState<'morning' | 'night'>('morning')
+  const [masters, setMasters] = useState<CheckItemMaster[]>(initialMasters)
+  const [userItems, setUserItems] = useState<UserCheckItem[]>(initialUserItems)
+  const [isSaving, setIsSaving] = useState(false)
+  const [saveMessage, setSaveMessage] = useState<string | null>(null)
+
+  // NOTE:
+  // この画面ではチェックリスト項目は `mst_check_items` で定義されたマスタからのみ選択できる。
+  // 自由入力で新しい項目を作成する UI／機能はあえて用意していない仕様。
+
+  // カテゴリ別のマスタ項目
+  const categoryMasters = masters.filter((m) => m.category === category)
+  
+  // カテゴリ別のユーザー選択項目（sort_order順）
+  const categoryUserItems = userItems
+    .filter((item) => item.category === category)
+    .sort((a, b) => a.sort_order - b.sort_order)
+
+  // 選択されているマスタ項目のIDセット
+  const selectedMasterIds = new Set(categoryUserItems.map((item) => item.master_item_id))
+
+  // チェックボックスの変更ハンドラー
+  const handleCheckboxChange = (masterId: string, checked: boolean) => {
+    if (checked) {
+      // 追加: 最大のsort_order + 1
+      const maxSortOrder = categoryUserItems.length > 0
+        ? Math.max(...categoryUserItems.map((item) => item.sort_order))
+        : 0
+      
+      const master = categoryMasters.find((m) => m.id === masterId)
+      if (master) {
+        const newItem: UserCheckItem = {
+          id: '', // 一時的なID
+          master_item_id: masterId,
+          label: master.label,
+          category: category,
+          sort_order: maxSortOrder + 1,
+        }
+        setUserItems((prev) => [...prev, newItem])
+      }
+    } else {
+      // 削除
+      setUserItems((prev) => prev.filter((item) => item.master_item_id !== masterId))
+    }
+  }
+
+  // 並び替え: 上に移動
+  const handleMoveUp = (index: number) => {
+    if (index === 0) return
+    
+    const items = [...categoryUserItems]
+    const temp = items[index].sort_order
+    items[index].sort_order = items[index - 1].sort_order
+    items[index - 1].sort_order = temp
+    
+    setUserItems((prev) => {
+      const otherItems = prev.filter((item) => item.category !== category)
+      return [...otherItems, ...items]
+    })
+  }
+
+  // 並び替え: 下に移動
+  const handleMoveDown = (index: number) => {
+    const items = [...categoryUserItems]
+    if (index === items.length - 1) return
+    
+    const temp = items[index].sort_order
+    items[index].sort_order = items[index + 1].sort_order
+    items[index + 1].sort_order = temp
+    
+    setUserItems((prev) => {
+      const otherItems = prev.filter((item) => item.category !== category)
+      return [...otherItems, ...items]
+    })
+  }
+
+  // 保存
+  const handleSave = async () => {
+    setIsSaving(true)
+    setSaveMessage(null)
+
+    // sort_orderを再計算（連番にする）
+    const allUserItems = userItems.map((item, index) => {
+      const categoryItems = userItems.filter((i) => i.category === item.category)
+      const categoryIndex = categoryItems
+        .sort((a, b) => a.sort_order - b.sort_order)
+        .findIndex((i) => i.id === item.id)
+      
+      return {
+        master_item_id: item.master_item_id,
+        category: item.category,
+        sort_order: categoryIndex + 1,
+      }
+    })
+
+    const result = await saveUserCheckItems(allUserItems)
+
+    if (result.error) {
+      setSaveMessage(`エラー: ${result.error}`)
+    } else {
+      setSaveMessage('保存しました')
+      // データを再取得
+      const updatedUserItems = await getUserCheckItems()
+      setUserItems(updatedUserItems)
+    }
+
+    setIsSaving(false)
+    
+    // メッセージを3秒後に消す
+    setTimeout(() => {
+      setSaveMessage(null)
+    }, 3000)
+  }
+
+  return (
+    <div className="container mx-auto p-6 space-y-6">
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle>チェックリスト設定</CardTitle>
+              <CardDescription>
+                朝と夜のスキンケアルーティンを設定します
+              </CardDescription>
+            </div>
+            <ToggleGroup
+              type="single"
+              value={category}
+              onValueChange={(value) => {
+                if (value === 'morning' || value === 'night') {
+                  setCategory(value)
+                }
+              }}
+            >
+              <ToggleGroupItem value="morning">朝ケア</ToggleGroupItem>
+              <ToggleGroupItem value="night">夜ケア</ToggleGroupItem>
+            </ToggleGroup>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          {/* 選択済み項目（並び替え可能） */}
+          <div className="space-y-2">
+            <h3 className="text-sm font-semibold">選択済み項目（表示順）</h3>
+            {categoryUserItems.length === 0 ? (
+              <p className="text-sm text-muted-foreground">項目が選択されていません</p>
+            ) : (
+              <div className="space-y-2">
+                {categoryUserItems.map((item, index) => (
+                  <div
+                    key={item.master_item_id}
+                    className="flex items-center gap-2 p-2 border rounded-md"
+                  >
+                    <div className="flex items-center gap-2 flex-1">
+                      <span className="text-sm text-muted-foreground w-6">
+                        {index + 1}
+                      </span>
+                      <span className="text-sm font-medium">{item.label}</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8"
+                        onClick={() => handleMoveUp(index)}
+                        disabled={index === 0}
+                      >
+                        <ArrowUp className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8"
+                        onClick={() => handleMoveDown(index)}
+                        disabled={index === categoryUserItems.length - 1}
+                      >
+                        <ArrowDown className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* マスタ項目から選択 */}
+          <div className="space-y-2">
+            <h3 className="text-sm font-semibold">項目を選択</h3>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+              {categoryMasters.map((master) => (
+                <div key={master.id} className="flex items-center space-x-2">
+                  <Checkbox
+                    id={`master-${master.id}`}
+                    checked={selectedMasterIds.has(master.id)}
+                    onCheckedChange={(checked) =>
+                      handleCheckboxChange(master.id, checked === true)
+                    }
+                  />
+                  <label
+                    htmlFor={`master-${master.id}`}
+                    className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                  >
+                    {master.label}
+                  </label>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* 保存ボタン */}
+          <div className="flex items-center justify-between pt-4 border-t">
+            <div>
+              {saveMessage && (
+                <p className={`text-sm ${saveMessage.includes('エラー') ? 'text-red-500' : 'text-green-500'}`}>
+                  {saveMessage}
+                </p>
+              )}
+            </div>
+            <Button onClick={handleSave} disabled={isSaving}>
+              <Save className="h-4 w-4 mr-2" />
+              {isSaving ? '保存中...' : '保存'}
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  )
+}
