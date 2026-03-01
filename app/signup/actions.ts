@@ -1,6 +1,6 @@
 'use server'
 
-import { createClient } from '@/lib/supabase/server'
+import { signupUser } from '@/lib/api/auth'
 import { redirect } from 'next/navigation'
 
 export async function signup(
@@ -30,20 +30,10 @@ export async function signup(
     }
   }
 
-  const supabase = await createClient()
+  const result = await signupUser(email, password, name)
 
-  const { error } = await supabase.auth.signUp({
-    email,
-    password,
-    options: {
-      data: {
-        name: name,
-      },
-    },
-  })
-
-  if (error) {
-    return { error: error.message }
+  if ('error' in result) {
+    return { error: result.error }
   }
 
   redirect('/')

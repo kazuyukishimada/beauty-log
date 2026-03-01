@@ -1,6 +1,6 @@
 'use server'
 
-import { createClient } from '@/lib/supabase/server'
+import { loginUser } from '@/lib/api/auth'
 import { redirect } from 'next/navigation'
 
 export async function login(
@@ -14,15 +14,10 @@ export async function login(
     return { error: 'メールアドレスとパスワードを入力してください' }
   }
 
-  const supabase = await createClient()
+  const result = await loginUser(email, password)
 
-  const { error } = await supabase.auth.signInWithPassword({
-    email,
-    password,
-  })
-
-  if (error) {
-    return { error: error.message }
+  if ('error' in result) {
+    return { error: result.error }
   }
 
   redirect('/home')
