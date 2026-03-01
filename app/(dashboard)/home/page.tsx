@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
-import { getDailyLogsByMonth } from './actions'
+import { getDailyLogsByMonth, getUserCheckItems } from './actions'
 import HomeClient from './home-client'
 
 export default async function HomePage() {
@@ -14,11 +14,19 @@ export default async function HomePage() {
     redirect('/login')
   }
 
-  // 今月のログ日付を取得
+  // 今月のログ日付とチェック項目を取得
   const now = new Date()
   const year = now.getFullYear()
   const month = now.getMonth() + 1
-  const initialLogDates = await getDailyLogsByMonth(year, month)
+  const [initialLogDates, initialUserCheckItems] = await Promise.all([
+    getDailyLogsByMonth(year, month),
+    getUserCheckItems(),
+  ])
 
-  return <HomeClient initialLogDates={initialLogDates} />
+  return (
+    <HomeClient
+      initialLogDates={initialLogDates}
+      initialUserCheckItems={initialUserCheckItems}
+    />
+  )
 }
