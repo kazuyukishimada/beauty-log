@@ -1,12 +1,29 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { ArrowUp, ArrowDown, Save } from 'lucide-react'
-import { getCheckItemMasters, getUserCheckItems, saveUserCheckItems } from './actions'
+import { GripVertical, Save } from 'lucide-react'
+import { getUserCheckItems, saveUserCheckItems } from '@/app/actions/check-items'
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from '@dnd-kit/core'
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
 
 interface CheckItemMaster {
   id: string
@@ -28,12 +45,64 @@ interface SettingsClientProps {
   initialUserItems: UserCheckItem[]
 }
 
+// ドラッグ可能なアイテムコンポーネント
+function SortableItem({ item, index }: { item: UserCheckItem; index: number }) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: item.master_item_id })
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  }
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className="flex items-center gap-2 p-2 border rounded-md bg-white"
+    >
+      <button
+        {...attributes}
+        {...listeners}
+        className="cursor-grab active:cursor-grabbing touch-none p-1 hover:bg-gray-100 rounded"
+      >
+        <GripVertical className="h-5 w-5 text-gray-400" />
+      </button>
+      <div className="flex items-center gap-2 flex-1">
+        <span className="text-sm text-muted-foreground w-6">
+          {index + 1}
+        </span>
+        <span className="text-sm font-medium">{item.label}</span>
+      </div>
+    </div>
+  )
+}
+
 export default function SettingsClient({ initialMasters, initialUserItems }: SettingsClientProps) {
   const [category, setCategory] = useState<'morning' | 'night'>('morning')
-  const [masters, setMasters] = useState<CheckItemMaster[]>(initialMasters)
+  const [masters] = useState<CheckItemMaster[]>(initialMasters)
   const [userItems, setUserItems] = useState<UserCheckItem[]>(initialUserItems)
   const [isSaving, setIsSaving] = useState(false)
   const [saveMessage, setSaveMessage] = useState<string | null>(null)
+
+  // ドラッグ&ドロップのセンサー設定
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 8, // 8pxドラッグしたら開始（誤操作防止）
+      },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  )
 
   // NOTE:
   // この画面ではチェックリスト項目は `mst_check_items` で定義されたマスタからのみ選択できる。
@@ -75,34 +144,34 @@ export default function SettingsClient({ initialMasters, initialUserItems }: Set
     }
   }
 
-  // 並び替え: 上に移動
-  const handleMoveUp = (index: number) => {
-    if (index === 0) return
-    
-    const items = [...categoryUserItems]
-    const temp = items[index].sort_order
-    items[index].sort_order = items[index - 1].sort_order
-    items[index - 1].sort_order = temp
-    
-    setUserItems((prev) => {
-      const otherItems = prev.filter((item) => item.category !== category)
-      return [...otherItems, ...items]
-    })
-  }
+  // ドラッグ終了時の処理
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event
 
-  // 並び替え: 下に移動
-  const handleMoveDown = (index: number) => {
-    const items = [...categoryUserItems]
-    if (index === items.length - 1) return
-    
-    const temp = items[index].sort_order
-    items[index].sort_order = items[index + 1].sort_order
-    items[index + 1].sort_order = temp
-    
-    setUserItems((prev) => {
-      const otherItems = prev.filter((item) => item.category !== category)
-      return [...otherItems, ...items]
-    })
+    if (!over || active.id === over.id) {
+      return
+    }
+
+    const oldIndex = categoryUserItems.findIndex(
+      (item) => item.master_item_id === active.id
+    )
+    const newIndex = categoryUserItems.findIndex(
+      (item) => item.master_item_id === over.id
+    )
+
+    if (oldIndex !== -1 && newIndex !== -1) {
+      const reorderedItems = arrayMove(categoryUserItems, oldIndex, newIndex)
+      
+      // sort_orderを更新
+      const updatedItems = reorderedItems.map((item, index) => ({
+        ...item,
+        sort_order: index + 1,
+      }))
+
+      // 他のカテゴリの項目と結合
+      const otherItems = userItems.filter((item) => item.category !== category)
+      setUserItems([...otherItems, ...updatedItems])
+    }
   }
 
   // 保存
@@ -111,11 +180,11 @@ export default function SettingsClient({ initialMasters, initialUserItems }: Set
     setSaveMessage(null)
 
     // sort_orderを再計算（連番にする）
-    const allUserItems = userItems.map((item, index) => {
+    const allUserItems = userItems.map((item) => {
       const categoryItems = userItems.filter((i) => i.category === item.category)
       const categoryIndex = categoryItems
         .sort((a, b) => a.sort_order - b.sort_order)
-        .findIndex((i) => i.id === item.id)
+        .findIndex((i) => i.master_item_id === item.master_item_id)
       
       return {
         master_item_id: item.master_item_id,
@@ -172,44 +241,29 @@ export default function SettingsClient({ initialMasters, initialUserItems }: Set
           {/* 選択済み項目（並び替え可能） */}
           <div className="space-y-2">
             <h3 className="text-sm font-semibold">選択済み項目（表示順）</h3>
+            <p className="text-xs text-muted-foreground">
+              ドラッグ&ドロップで並び替えができます
+            </p>
             {categoryUserItems.length === 0 ? (
               <p className="text-sm text-muted-foreground">項目が選択されていません</p>
             ) : (
-              <div className="space-y-2">
-                {categoryUserItems.map((item, index) => (
-                  <div
-                    key={item.master_item_id}
-                    className="flex items-center gap-2 p-2 border rounded-md"
-                  >
-                    <div className="flex items-center gap-2 flex-1">
-                      <span className="text-sm text-muted-foreground w-6">
-                        {index + 1}
-                      </span>
-                      <span className="text-sm font-medium">{item.label}</span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8"
-                        onClick={() => handleMoveUp(index)}
-                        disabled={index === 0}
-                      >
-                        <ArrowUp className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8"
-                        onClick={() => handleMoveDown(index)}
-                        disabled={index === categoryUserItems.length - 1}
-                      >
-                        <ArrowDown className="h-4 w-4" />
-                      </Button>
-                    </div>
+              <DndContext
+                id='settings-checklist-dnd'
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragEnd={handleDragEnd}
+              >
+                <SortableContext
+                  items={categoryUserItems.map((item) => item.master_item_id)}
+                  strategy={verticalListSortingStrategy}
+                >
+                  <div className="space-y-2">
+                    {categoryUserItems.map((item, index) => (
+                      <SortableItem key={item.master_item_id} item={item} index={index} />
+                    ))}
                   </div>
-                ))}
-              </div>
+                </SortableContext>
+              </DndContext>
             )}
           </div>
 

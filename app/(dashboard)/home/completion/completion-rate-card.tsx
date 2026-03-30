@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { format } from 'date-fns'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { getTodayCompletionRate } from '../actions'
+import { getTodayCompletionRate } from '@/app/actions/check-logs'
 
 interface CompletionRateCardProps {
   version?: number

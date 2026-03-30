@@ -8,7 +8,7 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { logout } from '@/app/(dashboard)/home/actions'
+import { logout } from '@/app/actions/auth'
 
 export default async function LoginPage({
   searchParams,

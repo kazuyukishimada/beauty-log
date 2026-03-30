@@ -5,7 +5,8 @@ import { format } from 'date-fns'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { getUserCheckItems, getCheckLogs, updateCheckLogs } from '../actions'
+import { getUserCheckItems } from '@/app/actions/check-items'
+import { getCheckLogs, updateCheckLogs } from '@/app/actions/check-logs'
 
 interface CheckItem {
   id: string

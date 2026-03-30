@@ -1,18 +1,33 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { format } from 'date-fns'
 import { Calendar } from '@/components/ui/calendar'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 import DailyLogForm from '../daily-log-form'
-import { getDailyLog, getDailyLogsByMonth } from '../actions'
+import { getDailyLog, getDailyLogsByMonth } from '@/app/actions/daily-log'
+import { BeautyExpenseSection } from '../beauty-expense/beauty-expense-section'
+
+interface BeautyExpense {
+  id: string
+  expense_date: string
+  category: string
+  amount: number
+  memo: string | null
+}
 
 interface DailyLogSectionProps {
   initialLogDates?: string[]
+  initialExpenses?: BeautyExpense[]
+  currentMonth?: number
 }
 
-export function DailyLogSection({ initialLogDates = [] }: DailyLogSectionProps) {
+export function DailyLogSection({
+  initialLogDates = [],
+  initialExpenses = [],
+  currentMonth: initialMonthNum,
+}: DailyLogSectionProps) {
   const [selectedDate, setSelectedDate] = useState<Date | null>(null)
   const [logDates, setLogDates] = useState<string[]>(initialLogDates)
   const [selectedLogData, setSelectedLogData] = useState<{
@@ -91,9 +106,23 @@ export function DailyLogSection({ initialLogDates = [] }: DailyLogSectionProps) 
     return logDates.includes(dateStr)
   }
 
+  const currentYear = currentMonth.getFullYear()
+  const currentMonthNum = initialMonthNum ?? currentMonth.getMonth() + 1
+
   return (
     <>
-      <Card className="w-full">
+      <div className="flex flex-col md:flex-row gap-4 w-full">
+        {/* 左: 美容代フォーム */}
+        <div className="w-full md:w-80 shrink-0">
+          <BeautyExpenseSection
+            initialExpenses={initialExpenses}
+            currentYear={currentYear}
+            currentMonth={currentMonthNum}
+          />
+        </div>
+
+        {/* 右: カレンダー */}
+        <Card className="w-full">
         <CardHeader>
           <CardTitle className="text-lg md:text-xl">記録</CardTitle>
           <CardDescription className="text-xs md:text-sm">
@@ -115,7 +144,8 @@ export function DailyLogSection({ initialLogDates = [] }: DailyLogSectionProps) 
             className="rounded-md border w-full"
           />
         </CardContent>
-      </Card>
+        </Card>
+      </div>
 
       {/* 日記入力フォーム（スライドイン） */}
       {isFormOpen && selectedDate && (

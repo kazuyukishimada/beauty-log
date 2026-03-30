@@ -5,6 +5,14 @@ import { ChecklistSection } from './checklist/checklist-section'
 import { CompletionRateCard } from './completion/completion-rate-card'
 import { DailyLogSection } from './daily-log/daily-log-section'
 
+interface BeautyExpense {
+  id: string
+  expense_date: string
+  category: string
+  amount: number
+  memo: string | null
+}
+
 interface HomeClientProps {
   initialLogDates?: string[]
   initialUserCheckItems?: {
@@ -14,13 +22,23 @@ interface HomeClientProps {
     category: 'morning' | 'night'
     sort_order: number
   }[]
+  initialExpenses?: BeautyExpense[]
+  currentYear?: number
+  currentMonth?: number
 }
 
 export default function HomeClient({
   initialLogDates = [],
   initialUserCheckItems = [],
+  initialExpenses = [],
+  currentYear,
+  currentMonth,
 }: HomeClientProps) {
   const [completionRateVersion, setCompletionRateVersion] = useState(0)
+
+  const now = new Date()
+  const year = currentYear ?? now.getFullYear()
+  const month = currentMonth ?? (now.getMonth() + 1)
 
   const handleCompletionRateChange = () => {
     setCompletionRateVersion((prev) => prev + 1)
@@ -36,7 +54,11 @@ export default function HomeClient({
         <CompletionRateCard version={completionRateVersion} />
       </div>
 
-      <DailyLogSection initialLogDates={initialLogDates} />
+      <DailyLogSection
+        initialLogDates={initialLogDates}
+        initialExpenses={initialExpenses}
+        currentMonth={month}
+      />
     </div>
   )
 }

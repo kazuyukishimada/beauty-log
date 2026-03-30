@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
-import { getCheckItemMasters, getUserCheckItems } from './actions'
+import { getCheckItemMasters, getUserCheckItems } from '@/app/actions/check-items'
 import SettingsClient from './settings-client'
 
 export default async function SettingsPage() {

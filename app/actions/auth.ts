@@ -1,7 +1,27 @@
 'use server'
 
-import { signupUser } from '@/lib/api/auth'
+import { loginUser, signupUser, logoutUser } from '@/app/api/auth'
 import { redirect } from 'next/navigation'
+
+export async function login(
+  prevState: { error: string } | null,
+  formData: FormData
+) {
+  const email = formData.get('email') as string
+  const password = formData.get('password') as string
+
+  if (!email || !password) {
+    return { error: 'メールアドレスとパスワードを入力してください' }
+  }
+
+  const result = await loginUser(email, password)
+
+  if ('error' in result) {
+    return { error: result.error }
+  }
+
+  redirect('/home')
+}
 
 export async function signup(
   prevState: { error: string } | null,
@@ -11,18 +31,15 @@ export async function signup(
   const password = formData.get('password') as string
   const name = formData.get('name') as string
 
-  // バリデーション
   if (!email || !password || !name) {
     return { error: 'すべての項目を入力してください' }
   }
 
-  // メール形式チェック
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
   if (!emailRegex.test(email)) {
     return { error: '有効なメールアドレスを入力してください' }
   }
 
-  // パスワードバリデーション: 大小英数字8文字以上
   const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d]{8,}$/
   if (!passwordRegex.test(password)) {
     return {
@@ -37,4 +54,12 @@ export async function signup(
   }
 
   redirect('/')
+}
+
+export async function logout() {
+  const result = await logoutUser()
+  if ('error' in result) {
+    console.error('Logout error:', result.error)
+  }
+  redirect('/login')
 }
