@@ -13,17 +13,35 @@ CREATE TABLE IF NOT EXISTS beauty_expenses (
 -- RLS ポリシー
 ALTER TABLE beauty_expenses ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "ユーザーは自分のデータのみ参照可能" ON beauty_expenses
-  FOR SELECT USING (auth.uid() = user_id);
+DO $$ BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies WHERE tablename = 'beauty_expenses' AND policyname = 'ユーザーは自分のデータのみ参照可能'
+  ) THEN
+    CREATE POLICY "ユーザーは自分のデータのみ参照可能" ON beauty_expenses
+      FOR SELECT USING (auth.uid() = user_id);
+  END IF;
 
-CREATE POLICY "ユーザーは自分のデータのみ挿入可能" ON beauty_expenses
-  FOR INSERT WITH CHECK (auth.uid() = user_id);
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies WHERE tablename = 'beauty_expenses' AND policyname = 'ユーザーは自分のデータのみ挿入可能'
+  ) THEN
+    CREATE POLICY "ユーザーは自分のデータのみ挿入可能" ON beauty_expenses
+      FOR INSERT WITH CHECK (auth.uid() = user_id);
+  END IF;
 
-CREATE POLICY "ユーザーは自分のデータのみ更新可能" ON beauty_expenses
-  FOR UPDATE USING (auth.uid() = user_id);
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies WHERE tablename = 'beauty_expenses' AND policyname = 'ユーザーは自分のデータのみ更新可能'
+  ) THEN
+    CREATE POLICY "ユーザーは自分のデータのみ更新可能" ON beauty_expenses
+      FOR UPDATE USING (auth.uid() = user_id);
+  END IF;
 
-CREATE POLICY "ユーザーは自分のデータのみ削除可能" ON beauty_expenses
-  FOR DELETE USING (auth.uid() = user_id);
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies WHERE tablename = 'beauty_expenses' AND policyname = 'ユーザーは自分のデータのみ削除可能'
+  ) THEN
+    CREATE POLICY "ユーザーは自分のデータのみ削除可能" ON beauty_expenses
+      FOR DELETE USING (auth.uid() = user_id);
+  END IF;
+END $$;
 
 -- updated_at の自動更新トリガー
 CREATE OR REPLACE FUNCTION update_updated_at_column()
@@ -34,6 +52,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+DROP TRIGGER IF EXISTS update_beauty_expenses_updated_at ON beauty_expenses;
 CREATE TRIGGER update_beauty_expenses_updated_at
   BEFORE UPDATE ON beauty_expenses
   FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();

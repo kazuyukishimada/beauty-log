@@ -13,15 +13,16 @@ import { logout } from '@/app/actions/auth'
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: { force?: string }
+  searchParams: Promise<{ force?: string }>
 }) {
+  const { force } = await searchParams
   const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
 
   // force=trueパラメータがあり、認証済みの場合
-  if (searchParams?.force === 'true' && user) {
+  if (force === 'true' && user) {
     return (
       <main className="flex min-h-screen flex-col items-center justify-center p-24">
         <Card className="w-full max-w-md">
