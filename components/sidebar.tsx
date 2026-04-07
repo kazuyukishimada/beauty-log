@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Home, Settings, X, LineChart } from 'lucide-react'
+import { Home, Settings, X, LineChart, Scissors } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 
@@ -20,6 +20,11 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
       title: 'Home',
       href: '/home',
       icon: Home,
+    },
+    {
+      title: '美容施術履歴',
+      href: '/beauty-treatments',
+      icon: Scissors,
     },
     {
       title: 'Report',
