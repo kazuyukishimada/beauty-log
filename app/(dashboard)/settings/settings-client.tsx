@@ -5,7 +5,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { GripVertical, Save } from 'lucide-react'
+import { GripVertical, Save, Sparkles, Scissors, Droplets, Moon, Utensils, Heart, Cloud } from 'lucide-react'
 import { getUserCheckItems, saveUserCheckItems } from '@/app/actions/check-items'
 import {
   DndContext,
@@ -304,6 +304,83 @@ export default function SettingsClient({ initialMasters, initialUserItems }: Set
               <Save className="h-4 w-4 mr-2" />
               {isSaving ? '保存中...' : '保存'}
             </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* デイリーログ記録項目の説明 */}
+      <Card>
+        <CardHeader>
+          <CardTitle>デイリーログ記録項目</CardTitle>
+          <CardDescription>
+            毎日の記録で入力できる項目一覧です
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="flex items-start gap-3 p-3 rounded-lg bg-muted/50">
+              <Sparkles className="w-5 h-5 text-pink-500 mt-0.5" />
+              <div>
+                <h4 className="text-sm font-medium">肌の状態・症状</h4>
+                <p className="text-xs text-muted-foreground">
+                  スコア（1〜5）、症状（乾燥・テカリ・ニキビなど）、コメント
+                </p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3 p-3 rounded-lg bg-muted/50">
+              <Scissors className="w-5 h-5 text-sky-500 mt-0.5" />
+              <div>
+                <h4 className="text-sm font-medium">スキンケア・ヘアケア</h4>
+                <p className="text-xs text-muted-foreground">
+                  使用したスキンケア・ヘアケアアイテムの記録
+                </p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3 p-3 rounded-lg bg-muted/50">
+              <Droplets className="w-5 h-5 text-blue-500 mt-0.5" />
+              <div>
+                <h4 className="text-sm font-medium">水分摂取量</h4>
+                <p className="text-xs text-muted-foreground">
+                  1日の水分摂取量をml単位で記録
+                </p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3 p-3 rounded-lg bg-muted/50">
+              <Moon className="w-5 h-5 text-indigo-500 mt-0.5" />
+              <div>
+                <h4 className="text-sm font-medium">睡眠</h4>
+                <p className="text-xs text-muted-foreground">
+                  睡眠時間と質（1〜5スコア）の記録
+                </p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3 p-3 rounded-lg bg-muted/50">
+              <Utensils className="w-5 h-5 text-orange-500 mt-0.5" />
+              <div>
+                <h4 className="text-sm font-medium">食事記録</h4>
+                <p className="text-xs text-muted-foreground">
+                  肌に影響する食事内容の簡易記録
+                </p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3 p-3 rounded-lg bg-muted/50">
+              <Heart className="w-5 h-5 text-rose-500 mt-0.5" />
+              <div>
+                <h4 className="text-sm font-medium">生理周期</h4>
+                <p className="text-xs text-muted-foreground">
+                  ホルモンバランスと肌状態の相関確認（任意）
+                </p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3 p-3 rounded-lg bg-muted/50 md:col-span-2">
+              <Cloud className="w-5 h-5 text-gray-500 mt-0.5" />
+              <div>
+                <h4 className="text-sm font-medium">天気・気温・湿度</h4>
+                <p className="text-xs text-muted-foreground">
+                  外部環境データの記録（天気、気温℃、湿度%）
+                </p>
+              </div>
+            </div>
           </div>
         </CardContent>
       </Card>

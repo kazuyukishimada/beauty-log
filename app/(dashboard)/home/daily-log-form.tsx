@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { Badge } from '@/components/ui/badge'
 import { Textarea } from '@/components/ui/textarea'
+import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
   Card,
@@ -17,6 +18,13 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import {
+  Droplets,
+  Moon,
+  Utensils,
+  Heart,
+  Cloud,
+} from 'lucide-react'
 
 interface DailyLogFormProps {
   selectedDate: Date | null
@@ -26,6 +34,16 @@ interface DailyLogFormProps {
     face_items: string[]
     hair_items: string[]
     memo: string | null
+    skin_conditions: string[]
+    skin_comment: string | null
+    water_intake_ml: number | null
+    sleep_hours: number | null
+    sleep_quality: number | null
+    diet_memo: string | null
+    menstrual_day: number | null
+    weather: string | null
+    temperature: number | null
+    humidity: number | null
   } | null
   onClose: () => void
   onSave?: () => void
@@ -33,6 +51,8 @@ interface DailyLogFormProps {
 
 const FACE_ITEM_OPTIONS = ['化粧水', '乳液', 'クリーム', 'パック', '美容液']
 const HAIR_ITEM_OPTIONS = ['シャンプー', 'リンス', 'コンディショナー', 'ヘアオイル']
+const SKIN_CONDITION_OPTIONS = ['乾燥', 'テカリ', 'ニキビ', '赤み', 'かゆみ', 'くすみ', '毛穴', 'シミ']
+const WEATHER_OPTIONS = ['晴れ', '曇り', '雨', '雪']
 
 export default function DailyLogForm({
   selectedDate,
@@ -53,6 +73,33 @@ export default function DailyLogForm({
     initialData?.hair_items || []
   )
   const [memo, setMemo] = useState(initialData?.memo || '')
+
+  // 拡張フィールド
+  const [selectedSkinConditions, setSelectedSkinConditions] = useState<string[]>(
+    initialData?.skin_conditions || []
+  )
+  const [skinComment, setSkinComment] = useState(initialData?.skin_comment || '')
+  const [waterIntakeMl, setWaterIntakeMl] = useState<string>(
+    initialData?.water_intake_ml?.toString() || ''
+  )
+  const [sleepHours, setSleepHours] = useState<string>(
+    initialData?.sleep_hours?.toString() || ''
+  )
+  const [sleepQuality, setSleepQuality] = useState<string>(
+    initialData?.sleep_quality?.toString() || ''
+  )
+  const [dietMemo, setDietMemo] = useState(initialData?.diet_memo || '')
+  const [menstrualDay, setMenstrualDay] = useState<string>(
+    initialData?.menstrual_day?.toString() || ''
+  )
+  const [weather, setWeather] = useState(initialData?.weather || '')
+  const [temperature, setTemperature] = useState<string>(
+    initialData?.temperature?.toString() || ''
+  )
+  const [humidity, setHumidity] = useState<string>(
+    initialData?.humidity?.toString() || ''
+  )
+
   const [state, formAction] = useActionState(
     async (prevState: { error?: string; success?: boolean } | null, formData: FormData) => {
       return await saveDailyLog(formData)
@@ -61,7 +108,6 @@ export default function DailyLogForm({
   )
 
   // initialDataが変更されたときに状態を同期
-  // これは外部システム（親コンポーネントから渡されるprops）とReactの状態を同期するためのもの
   useEffect(() => {
     if (initialData) {
       setFaceConditionScore(initialData.face_condition_score?.toString() || '')
@@ -69,12 +115,32 @@ export default function DailyLogForm({
       setSelectedFaceItems(initialData.face_items || [])
       setSelectedHairItems(initialData.hair_items || [])
       setMemo(initialData.memo || '')
+      setSelectedSkinConditions(initialData.skin_conditions || [])
+      setSkinComment(initialData.skin_comment || '')
+      setWaterIntakeMl(initialData.water_intake_ml?.toString() || '')
+      setSleepHours(initialData.sleep_hours?.toString() || '')
+      setSleepQuality(initialData.sleep_quality?.toString() || '')
+      setDietMemo(initialData.diet_memo || '')
+      setMenstrualDay(initialData.menstrual_day?.toString() || '')
+      setWeather(initialData.weather || '')
+      setTemperature(initialData.temperature?.toString() || '')
+      setHumidity(initialData.humidity?.toString() || '')
     } else {
       setFaceConditionScore('')
       setHairConditionScore('')
       setSelectedFaceItems([])
       setSelectedHairItems([])
       setMemo('')
+      setSelectedSkinConditions([])
+      setSkinComment('')
+      setWaterIntakeMl('')
+      setSleepHours('')
+      setSleepQuality('')
+      setDietMemo('')
+      setMenstrualDay('')
+      setWeather('')
+      setTemperature('')
+      setHumidity('')
     }
   }, [initialData])
 
@@ -88,6 +154,14 @@ export default function DailyLogForm({
 
   const handleHairItemToggle = (item: string) => {
     setSelectedHairItems((prev) =>
+      prev.includes(item)
+        ? prev.filter((i) => i !== item)
+        : [...prev, item]
+    )
+  }
+
+  const handleSkinConditionToggle = (item: string) => {
+    setSelectedSkinConditions((prev) =>
       prev.includes(item)
         ? prev.filter((i) => i !== item)
         : [...prev, item]
@@ -112,6 +186,20 @@ export default function DailyLogForm({
     selectedHairItems.forEach((item) => {
       formData.append('hairItems', item)
     })
+
+    // 拡張フィールド
+    selectedSkinConditions.forEach((item) => {
+      formData.append('skinConditions', item)
+    })
+    if (skinComment) formData.set('skinComment', skinComment)
+    if (waterIntakeMl) formData.set('waterIntakeMl', waterIntakeMl)
+    if (sleepHours) formData.set('sleepHours', sleepHours)
+    if (sleepQuality) formData.set('sleepQuality', sleepQuality)
+    if (dietMemo) formData.set('dietMemo', dietMemo)
+    if (menstrualDay) formData.set('menstrualDay', menstrualDay)
+    if (weather) formData.set('weather', weather)
+    if (temperature) formData.set('temperature', temperature)
+    if (humidity) formData.set('humidity', humidity)
 
     await formAction(formData)
   }
@@ -167,6 +255,35 @@ export default function DailyLogForm({
             </ToggleGroup>
           </div>
 
+          {/* 肌の症状（選択式） */}
+          <div className="space-y-2">
+            <Label>肌の症状</Label>
+            <div className="flex flex-wrap gap-2">
+              {SKIN_CONDITION_OPTIONS.map((item) => (
+                <Badge
+                  key={item}
+                  variant={selectedSkinConditions.includes(item) ? 'default' : 'outline'}
+                  className="cursor-pointer"
+                  onClick={() => handleSkinConditionToggle(item)}
+                >
+                  {item}
+                </Badge>
+              ))}
+            </div>
+          </div>
+
+          {/* 肌のコメント */}
+          <div className="space-y-2">
+            <Label htmlFor="skinComment">肌の状態コメント</Label>
+            <Textarea
+              id="skinComment"
+              value={skinComment}
+              onChange={(e) => setSkinComment(e.target.value)}
+              placeholder="肌の状態について自由にメモ..."
+              rows={2}
+            />
+          </div>
+
           <div className="space-y-2">
             <Label>スキンケアアイテム</Label>
             <div className="flex flex-wrap gap-2">
@@ -211,6 +328,147 @@ export default function DailyLogForm({
                   {item}
                 </Badge>
               ))}
+            </div>
+          </div>
+
+          {/* 水分摂取量 */}
+          <div className="space-y-2">
+            <Label htmlFor="waterIntakeMl" className="flex items-center gap-1.5">
+              <Droplets className="w-4 h-4 text-blue-500" />
+              水分摂取量（ml）
+            </Label>
+            <Input
+              id="waterIntakeMl"
+              type="number"
+              min={0}
+              max={10000}
+              value={waterIntakeMl}
+              onChange={(e) => setWaterIntakeMl(e.target.value)}
+              placeholder="例: 2000"
+            />
+          </div>
+
+          {/* 睡眠 */}
+          <div className="space-y-2">
+            <Label className="flex items-center gap-1.5">
+              <Moon className="w-4 h-4 text-indigo-500" />
+              睡眠
+            </Label>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label htmlFor="sleepHours" className="text-xs text-muted-foreground">
+                  睡眠時間（時間）
+                </Label>
+                <Input
+                  id="sleepHours"
+                  type="number"
+                  min={0}
+                  max={24}
+                  step={0.5}
+                  value={sleepHours}
+                  onChange={(e) => setSleepHours(e.target.value)}
+                  placeholder="例: 7.5"
+                />
+              </div>
+              <div>
+                <Label className="text-xs text-muted-foreground">睡眠の質</Label>
+                <ToggleGroup
+                  type="single"
+                  value={sleepQuality}
+                  onValueChange={(value) => setSleepQuality(value || '')}
+                >
+                  {[1, 2, 3, 4, 5].map((score) => (
+                    <ToggleGroupItem key={score} value={score.toString()} className="text-xs px-2 h-8">
+                      {score}
+                    </ToggleGroupItem>
+                  ))}
+                </ToggleGroup>
+              </div>
+            </div>
+          </div>
+
+          {/* 食事記録 */}
+          <div className="space-y-2">
+            <Label htmlFor="dietMemo" className="flex items-center gap-1.5">
+              <Utensils className="w-4 h-4 text-orange-500" />
+              食事メモ
+            </Label>
+            <Textarea
+              id="dietMemo"
+              value={dietMemo}
+              onChange={(e) => setDietMemo(e.target.value)}
+              placeholder="今日の食事内容をメモ..."
+              rows={2}
+            />
+          </div>
+
+          {/* 生理周期（任意） */}
+          <div className="space-y-2">
+            <Label htmlFor="menstrualDay" className="flex items-center gap-1.5">
+              <Heart className="w-4 h-4 text-rose-500" />
+              生理周期（任意）
+            </Label>
+            <Input
+              id="menstrualDay"
+              type="number"
+              min={1}
+              max={45}
+              value={menstrualDay}
+              onChange={(e) => setMenstrualDay(e.target.value)}
+              placeholder="周期日数（例: 3）"
+            />
+          </div>
+
+          {/* 天気・気温・湿度 */}
+          <div className="space-y-2">
+            <Label className="flex items-center gap-1.5">
+              <Cloud className="w-4 h-4 text-gray-500" />
+              天気・気温・湿度
+            </Label>
+            <div className="space-y-3">
+              <div className="flex flex-wrap gap-2">
+                {WEATHER_OPTIONS.map((w) => (
+                  <Badge
+                    key={w}
+                    variant={weather === w ? 'default' : 'outline'}
+                    className="cursor-pointer"
+                    onClick={() => setWeather(weather === w ? '' : w)}
+                  >
+                    {w}
+                  </Badge>
+                ))}
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label htmlFor="temperature" className="text-xs text-muted-foreground">
+                    気温（℃）
+                  </Label>
+                  <Input
+                    id="temperature"
+                    type="number"
+                    min={-30}
+                    max={50}
+                    step={0.5}
+                    value={temperature}
+                    onChange={(e) => setTemperature(e.target.value)}
+                    placeholder="例: 25"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="humidity" className="text-xs text-muted-foreground">
+                    湿度（%）
+                  </Label>
+                  <Input
+                    id="humidity"
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={humidity}
+                    onChange={(e) => setHumidity(e.target.value)}
+                    placeholder="例: 60"
+                  />
+                </div>
+              </div>
             </div>
           </div>
 

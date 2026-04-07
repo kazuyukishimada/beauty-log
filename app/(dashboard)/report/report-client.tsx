@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { CompletionTrend } from './completion-trend'
 import { ConditionTrend } from './condition-trend'
+import { LifestyleTrend } from './lifestyle-trend'
 import { ExpenseChart } from './expense-chart'
 import { MonthlySummary } from './monthly-summary'
 import {
@@ -140,6 +141,9 @@ export default function ReportClient({
 
           {/* 肌・髪コンディション推移 */}
           <ConditionTrend data={dailyLogs} daysInMonth={daysInMonth} />
+
+          {/* ライフスタイル推移 */}
+          <LifestyleTrend data={dailyLogs} daysInMonth={daysInMonth} />
 
           {/* 美容費カテゴリ別 */}
           <ExpenseChart summary={expenseSummary} grandTotal={grandTotal} />

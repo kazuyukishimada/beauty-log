@@ -36,6 +36,16 @@ export function DailyLogSection({
     face_items: string[]
     hair_items: string[]
     memo: string | null
+    skin_conditions: string[]
+    skin_comment: string | null
+    water_intake_ml: number | null
+    sleep_hours: number | null
+    sleep_quality: number | null
+    diet_memo: string | null
+    menstrual_day: number | null
+    weather: string | null
+    temperature: number | null
+    humidity: number | null
   } | null>(null)
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [currentMonth, setCurrentMonth] = useState(new Date())
@@ -57,6 +67,16 @@ export function DailyLogSection({
         face_items: logData.face_items || [],
         hair_items: logData.hair_items || [],
         memo: logData.memo,
+        skin_conditions: logData.skin_conditions || [],
+        skin_comment: logData.skin_comment ?? null,
+        water_intake_ml: logData.water_intake_ml ?? null,
+        sleep_hours: logData.sleep_hours ?? null,
+        sleep_quality: logData.sleep_quality ?? null,
+        diet_memo: logData.diet_memo ?? null,
+        menstrual_day: logData.menstrual_day ?? null,
+        weather: logData.weather ?? null,
+        temperature: logData.temperature ?? null,
+        humidity: logData.humidity ?? null,
       })
     } else {
       setSelectedLogData(null)
@@ -90,6 +110,16 @@ export function DailyLogSection({
           face_items: logData.face_items || [],
           hair_items: logData.hair_items || [],
           memo: logData.memo,
+          skin_conditions: logData.skin_conditions || [],
+          skin_comment: logData.skin_comment ?? null,
+          water_intake_ml: logData.water_intake_ml ?? null,
+          sleep_hours: logData.sleep_hours ?? null,
+          sleep_quality: logData.sleep_quality ?? null,
+          diet_memo: logData.diet_memo ?? null,
+          menstrual_day: logData.menstrual_day ?? null,
+          weather: logData.weather ?? null,
+          temperature: logData.temperature ?? null,
+          humidity: logData.humidity ?? null,
         })
       }
     }
