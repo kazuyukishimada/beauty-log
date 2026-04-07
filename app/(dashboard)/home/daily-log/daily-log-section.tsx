@@ -97,32 +97,8 @@ export function DailyLogSection({
   }
 
   const handleFormSave = async () => {
-    // 保存後にデータを再取得
+    // 保存後にカレンダーの記録済み日付を再取得
     await refreshMonthData(currentMonth)
-    // 選択した日のデータも再取得
-    if (selectedDate) {
-      const dateStr = format(selectedDate, 'yyyy-MM-dd')
-      const logData = await getDailyLog(dateStr)
-      if (logData) {
-        setSelectedLogData({
-          face_condition_score: logData.face_condition_score ?? null,
-          hair_condition_score: logData.hair_condition_score ?? null,
-          face_items: logData.face_items || [],
-          hair_items: logData.hair_items || [],
-          memo: logData.memo,
-          skin_conditions: logData.skin_conditions || [],
-          skin_comment: logData.skin_comment ?? null,
-          water_intake_ml: logData.water_intake_ml ?? null,
-          sleep_hours: logData.sleep_hours ?? null,
-          sleep_quality: logData.sleep_quality ?? null,
-          diet_memo: logData.diet_memo ?? null,
-          menstrual_day: logData.menstrual_day ?? null,
-          weather: logData.weather ?? null,
-          temperature: logData.temperature ?? null,
-          humidity: logData.humidity ?? null,
-        })
-      }
-    }
   }
 
   const handleMonthChange = async (date: Date) => {
