@@ -9,6 +9,16 @@ export interface DailyLog {
   memo: string | null
   face_items: string[]
   hair_items: string[]
+  skin_conditions: string[]
+  skin_comment: string | null
+  water_intake_ml: number | null
+  sleep_hours: number | null
+  sleep_quality: number | null
+  diet_memo: string | null
+  menstrual_day: number | null
+  weather: string | null
+  temperature: number | null
+  humidity: number | null
   created_at: string
   updated_at: string
 }
@@ -20,6 +30,16 @@ export interface DailyLogInput {
   memo: string | null
   face_items: string[]
   hair_items: string[]
+  skin_conditions: string[]
+  skin_comment: string | null
+  water_intake_ml: number | null
+  sleep_hours: number | null
+  sleep_quality: number | null
+  diet_memo: string | null
+  menstrual_day: number | null
+  weather: string | null
+  temperature: number | null
+  humidity: number | null
 }
 
 /**

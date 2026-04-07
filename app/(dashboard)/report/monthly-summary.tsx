@@ -2,7 +2,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import type { MonthlySummaryData } from '@/app/api/report'
-import { Sparkles, Scissors, CheckCircle, Wallet, CalendarDays } from 'lucide-react'
+import { Sparkles, Scissors, CheckCircle, Wallet, CalendarDays, Droplets, Moon, AlertCircle } from 'lucide-react'
 
 interface MonthlySummaryProps {
   data: MonthlySummaryData
@@ -50,7 +50,7 @@ export function MonthlySummary({ data }: MonthlySummaryProps) {
       </CardHeader>
       <CardContent>
         {/* メインスタッツ */}
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
           {/* 肌平均スコア */}
           <div className="flex flex-col items-center gap-1 p-3 rounded-lg bg-muted/50">
             <Sparkles className="w-5 h-5 text-pink-500" />
@@ -87,17 +87,44 @@ export function MonthlySummary({ data }: MonthlySummaryProps) {
             </span>
           </div>
 
+          {/* 水分摂取量 */}
+          <div className="flex flex-col items-center gap-1 p-3 rounded-lg bg-muted/50">
+            <Droplets className="w-5 h-5 text-blue-500" />
+            <span className="text-xs text-muted-foreground">水分摂取平均</span>
+            <span className="text-2xl font-bold">
+              {data.avgWaterIntake !== null ? `${data.avgWaterIntake}ml` : '-'}
+            </span>
+          </div>
+
+          {/* 睡眠時間 */}
+          <div className="flex flex-col items-center gap-1 p-3 rounded-lg bg-muted/50">
+            <Moon className="w-5 h-5 text-indigo-500" />
+            <span className="text-xs text-muted-foreground">睡眠時間平均</span>
+            <span className="text-2xl font-bold">
+              {data.avgSleepHours !== null ? `${data.avgSleepHours}h` : '-'}
+            </span>
+          </div>
+
+          {/* 睡眠の質 */}
+          <div className="flex flex-col items-center gap-1 p-3 rounded-lg bg-muted/50">
+            <Moon className="w-5 h-5 text-violet-500" />
+            <span className="text-xs text-muted-foreground">睡眠の質平均</span>
+            <span className={`text-2xl font-bold ${data.avgSleepQuality !== null ? getScoreColor(data.avgSleepQuality) : ''}`}>
+              {data.avgSleepQuality !== null ? data.avgSleepQuality : '-'}
+            </span>
+          </div>
+
           {/* 記録日数 */}
-          <div className="flex flex-col items-center gap-1 p-3 rounded-lg bg-muted/50 col-span-2 md:col-span-1">
+          <div className="flex flex-col items-center gap-1 p-3 rounded-lg bg-muted/50">
             <CalendarDays className="w-5 h-5 text-purple-500" />
             <span className="text-xs text-muted-foreground">記録日数</span>
             <span className="text-2xl font-bold">{data.loggedDays}日</span>
           </div>
         </div>
 
-        {/* 最頻使用アイテム */}
-        {(data.topFaceItems.length > 0 || data.topHairItems.length > 0) && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* アイテム & 肌症状 */}
+        {(data.topFaceItems.length > 0 || data.topHairItems.length > 0 || data.topSkinConditions.length > 0) && (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {data.topFaceItems.length > 0 && (
               <div className="space-y-2">
                 <h4 className="text-sm font-medium flex items-center gap-1.5">
@@ -126,6 +153,26 @@ export function MonthlySummary({ data }: MonthlySummaryProps) {
                 </h4>
                 <div className="space-y-1.5">
                   {data.topHairItems.map((item, i) => (
+                    <div key={item.item} className="flex items-center justify-between text-sm">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs text-muted-foreground w-4">{i + 1}.</span>
+                        <span>{item.item}</span>
+                      </div>
+                      <span className="text-muted-foreground text-xs">{item.count}回</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {data.topSkinConditions.length > 0 && (
+              <div className="space-y-2">
+                <h4 className="text-sm font-medium flex items-center gap-1.5">
+                  <AlertCircle className="w-4 h-4 text-amber-500" />
+                  よくある肌の症状
+                </h4>
+                <div className="space-y-1.5">
+                  {data.topSkinConditions.map((item, i) => (
                     <div key={item.item} className="flex items-center justify-between text-sm">
                       <div className="flex items-center gap-2">
                         <span className="text-xs text-muted-foreground w-4">{i + 1}.</span>

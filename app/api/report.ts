@@ -167,6 +167,10 @@ export interface MonthlySummaryData {
   loggedDays: number
   topFaceItems: { item: string; count: number }[]
   topHairItems: { item: string; count: number }[]
+  avgWaterIntake: number | null
+  avgSleepHours: number | null
+  avgSleepQuality: number | null
+  topSkinConditions: { item: string; count: number }[]
 }
 
 export async function getMonthlySummary(
@@ -233,6 +237,47 @@ export async function getMonthlySummary(
     .sort((a, b) => b.count - a.count)
     .slice(0, 3)
 
+  // 平均水分摂取量
+  const waterIntakes = dailyLogs
+    .map((l) => l.water_intake_ml)
+    .filter((v): v is number => v !== null)
+  const avgWaterIntake =
+    waterIntakes.length > 0
+      ? Math.round(waterIntakes.reduce((a, b) => a + b, 0) / waterIntakes.length)
+      : null
+
+  // 平均睡眠時間
+  const sleepHoursArr = dailyLogs
+    .map((l) => l.sleep_hours)
+    .filter((v): v is number => v !== null)
+  const avgSleepHours =
+    sleepHoursArr.length > 0
+      ? Math.round((sleepHoursArr.reduce((a, b) => a + b, 0) / sleepHoursArr.length) * 10) / 10
+      : null
+
+  // 平均睡眠の質
+  const sleepQualities = dailyLogs
+    .map((l) => l.sleep_quality)
+    .filter((v): v is number => v !== null)
+  const avgSleepQuality =
+    sleepQualities.length > 0
+      ? Math.round((sleepQualities.reduce((a, b) => a + b, 0) / sleepQualities.length) * 10) / 10
+      : null
+
+  // 肌の症状トップ3
+  const skinConditionCounts = new Map<string, number>()
+  for (const log of dailyLogs) {
+    if (log.skin_conditions) {
+      for (const condition of log.skin_conditions) {
+        skinConditionCounts.set(condition, (skinConditionCounts.get(condition) || 0) + 1)
+      }
+    }
+  }
+  const topSkinConditions = Array.from(skinConditionCounts.entries())
+    .map(([item, count]) => ({ item, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 3)
+
   return {
     avgFaceScore,
     avgHairScore,
@@ -241,5 +286,9 @@ export async function getMonthlySummary(
     loggedDays: dailyLogs.length,
     topFaceItems,
     topHairItems,
+    avgWaterIntake,
+    avgSleepHours,
+    avgSleepQuality,
+    topSkinConditions,
   }
 }

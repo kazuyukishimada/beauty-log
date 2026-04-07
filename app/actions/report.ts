@@ -43,6 +43,10 @@ export async function getMonthlySummary(year: number, month: number) {
       loggedDays: 0,
       topFaceItems: [],
       topHairItems: [],
+      avgWaterIntake: null,
+      avgSleepHours: null,
+      avgSleepQuality: null,
+      topSkinConditions: [],
     }
   }
   return apiGetMonthlySummary(user.id, year, month)
