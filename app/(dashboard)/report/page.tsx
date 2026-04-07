@@ -1,19 +1,43 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { createClient } from '@/lib/supabase/server'
+import { redirect } from 'next/navigation'
+import {
+  getMonthlyCompletionRates,
+  getMonthlyDailyLogs,
+  getMonthlyExpenseSummary,
+  getMonthlySummary,
+} from '@/app/actions/report'
+import ReportClient from './report-client'
 
-export default function ReportPage() {
+export default async function ReportPage() {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) {
+    redirect('/login')
+  }
+
+  const now = new Date()
+  const year = now.getFullYear()
+  const month = now.getMonth() + 1
+
+  const [completionRates, dailyLogs, expenseData, monthlySummary] = await Promise.all([
+    getMonthlyCompletionRates(year, month),
+    getMonthlyDailyLogs(year, month),
+    getMonthlyExpenseSummary(year, month),
+    getMonthlySummary(year, month),
+  ])
+
   return (
-    <div className="container mx-auto p-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>レポート</CardTitle>
-          <CardDescription>月間レポートを表示します。美容代、エステ代、施術代などの支出を管理します。</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <p className="text-muted-foreground">
-            レポート画面は今後実装予定です。
-          </p>
-        </CardContent>
-      </Card>
-    </div>
+    <ReportClient
+      initialYear={year}
+      initialMonth={month}
+      initialCompletionRates={completionRates}
+      initialDailyLogs={dailyLogs}
+      initialExpenseSummary={expenseData.summary}
+      initialGrandTotal={expenseData.grandTotal}
+      initialMonthlySummary={monthlySummary}
+    />
   )
 }
