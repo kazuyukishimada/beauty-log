@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useActionState } from 'react'
 import { format } from 'date-fns'
 import { ja } from 'date-fns/locale'
@@ -204,11 +204,19 @@ export default function DailyLogForm({
     await formAction(formData)
   }
 
+  const onSaveRef = useRef(onSave)
+  const onCloseRef = useRef(onClose)
   useEffect(() => {
-    if (state?.success && onSave) {
-      onSave()
+    onSaveRef.current = onSave
+    onCloseRef.current = onClose
+  }, [onSave, onClose])
+
+  useEffect(() => {
+    if (state?.success) {
+      onSaveRef.current?.()
+      onCloseRef.current()
     }
-  }, [state?.success, onSave])
+  }, [state])
 
   if (!selectedDate) return null
 
