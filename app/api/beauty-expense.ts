@@ -57,7 +57,9 @@ export async function getBeautyExpensesByMonth(
   const supabase = await createClient()
 
   const startDate = `${year}-${String(month).padStart(2, '0')}-01`
-  const endDate = new Date(year, month, 0).toISOString().split('T')[0]
+  // 翌月の0日 = 今月の最終日
+  const lastDay = new Date(year, month, 0).getDate()
+  const endDate = `${year}-${String(month).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`
 
   const { data, error } = await supabase
     .from('beauty_expenses')

@@ -12,6 +12,7 @@ interface CompletionRateCardProps {
 // 円グラフコンポーネント
 const CircularProgress = ({ rate }: { rate: number }) => {
   const [size, setSize] = useState(100)
+  const [displayRate, setDisplayRate] = useState(0)
 
   useEffect(() => {
     const updateSize = () => {
@@ -23,15 +24,23 @@ const CircularProgress = ({ rate }: { rate: number }) => {
     return () => window.removeEventListener('resize', updateSize)
   }, [])
 
+  useEffect(() => {
+    // マウント後に目標値へアニメーション
+    const timer = setTimeout(() => {
+      setDisplayRate(rate)
+    }, 50)
+    return () => clearTimeout(timer)
+  }, [rate])
+
   const strokeWidth = 10
   const radius = (size - strokeWidth) / 2
   const circumference = 2 * Math.PI * radius
-  const offset = circumference - (rate / 100) * circumference
+  const offset = circumference - (displayRate / 100) * circumference
 
   // 達成率に応じて色を変更
   const getColor = () => {
-    if (rate >= 80) return 'stroke-green-500'
-    if (rate >= 50) return 'stroke-yellow-500'
+    if (displayRate >= 80) return 'stroke-green-500'
+    if (displayRate >= 50) return 'stroke-yellow-500'
     return 'stroke-red-500'
   }
 
@@ -66,7 +75,7 @@ const CircularProgress = ({ rate }: { rate: number }) => {
         />
       </svg>
       <div className="absolute inset-0 flex items-center justify-center">
-        <span className="text-xl md:text-2xl font-bold">{rate}%</span>
+        <span className="text-xl md:text-2xl font-bold">{Math.round(displayRate)}%</span>
       </div>
     </div>
   )

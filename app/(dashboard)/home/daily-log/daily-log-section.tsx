@@ -113,7 +113,7 @@ export function DailyLogSection({
     <>
       <div className="flex flex-col md:flex-row gap-4 w-full">
         {/* 左: 美容代フォーム */}
-        <div className="w-full md:w-80 shrink-0">
+        <div className="w-full md:w-1/2">
           <BeautyExpenseSection
             initialExpenses={initialExpenses}
             currentYear={currentYear}
@@ -122,7 +122,7 @@ export function DailyLogSection({
         </div>
 
         {/* 右: カレンダー */}
-        <Card className="w-full">
+        <Card className="w-full md:w-1/2">
         <CardHeader>
           <CardTitle className="text-lg md:text-xl">記録</CardTitle>
           <CardDescription className="text-xs md:text-sm">
