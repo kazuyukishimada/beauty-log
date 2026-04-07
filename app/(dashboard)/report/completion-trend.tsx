@@ -38,7 +38,7 @@ export function CompletionTrend({ data, daysInMonth }: CompletionTrendProps) {
 
   // X座標計算
   const getX = (day: number) =>
-    paddingLeft + ((day - 1) / (daysInMonth - 1)) * innerWidth
+    paddingLeft + ((day - 1) / Math.max(daysInMonth - 1, 1)) * innerWidth
 
   // Y座標計算（0〜100%）
   const getY = (rate: number) =>

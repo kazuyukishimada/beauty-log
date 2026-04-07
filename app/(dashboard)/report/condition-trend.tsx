@@ -40,7 +40,7 @@ export function ConditionTrend({ data, daysInMonth }: ConditionTrendProps) {
   const getDay = (dateStr: string) => parseInt(dateStr.split('-')[2], 10)
 
   const getX = (day: number) =>
-    paddingLeft + ((day - 1) / (daysInMonth - 1)) * innerWidth
+    paddingLeft + ((day - 1) / Math.max(daysInMonth - 1, 1)) * innerWidth
 
   // Y座標計算（1〜5）
   const getY = (score: number) =>
