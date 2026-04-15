@@ -89,6 +89,24 @@ export function LifestyleTrend({ data, daysInMonth }: LifestyleTrendProps) {
     })
     .join(' ')
 
+  // 平均値
+  const avgWater =
+    waterData.length > 0
+      ? Math.round(waterData.reduce((a, b) => a + b.water_intake_ml!, 0) / waterData.length)
+      : null
+  const avgSleep =
+    sleepData.length > 0
+      ? Math.round(
+          (sleepData.reduce((a, b) => a + b.sleep_hours!, 0) / sleepData.length) * 10
+        ) / 10
+      : null
+  const avgSleepQuality =
+    sleepQualityData.length > 0
+      ? Math.round(
+          (sleepQualityData.reduce((a, b) => a + b.sleep_quality!, 0) / sleepQualityData.length) * 10
+        ) / 10
+      : null
+
   // X軸ラベル（5日おき）
   const xLabels: number[] = []
   for (let d = 1; d <= daysInMonth; d += 5) {
@@ -125,6 +143,11 @@ export function LifestyleTrend({ data, daysInMonth }: LifestyleTrendProps) {
             <h4 className="text-sm font-medium mb-2 flex items-center gap-1.5">
               <div className="w-3 h-3 rounded-full bg-blue-500" />
               水分摂取量（ml）
+              {avgWater !== null && (
+                <span className="text-xs font-normal text-muted-foreground">
+                  — 平均: <span className="font-semibold text-blue-500">{avgWater}ml</span>
+                </span>
+              )}
             </h4>
             <div className="w-full overflow-x-auto">
               <svg
@@ -185,6 +208,19 @@ export function LifestyleTrend({ data, daysInMonth }: LifestyleTrendProps) {
                     strokeWidth={1.5}
                   />
                 ))}
+                {/* 水分平均線 */}
+                {avgWater !== null && (
+                  <line
+                    x1={paddingLeft}
+                    y1={getWaterY(avgWater)}
+                    x2={chartWidth - paddingRight}
+                    y2={getWaterY(avgWater)}
+                    stroke="#3b82f6"
+                    strokeWidth={1}
+                    strokeDasharray="6,3"
+                    opacity={0.6}
+                  />
+                )}
               </svg>
             </div>
           </div>
@@ -196,6 +232,11 @@ export function LifestyleTrend({ data, daysInMonth }: LifestyleTrendProps) {
             <h4 className="text-sm font-medium mb-2 flex items-center gap-1.5">
               <div className="w-3 h-3 rounded-full bg-indigo-500" />
               睡眠時間（時間）
+              {avgSleep !== null && (
+                <span className="text-xs font-normal text-muted-foreground">
+                  — 平均: <span className="font-semibold text-indigo-500">{avgSleep}h</span>
+                </span>
+              )}
             </h4>
             <div className="w-full overflow-x-auto">
               <svg
@@ -256,6 +297,19 @@ export function LifestyleTrend({ data, daysInMonth }: LifestyleTrendProps) {
                     strokeWidth={1.5}
                   />
                 ))}
+                {/* 睡眠時間平均線 */}
+                {avgSleep !== null && (
+                  <line
+                    x1={paddingLeft}
+                    y1={getSleepY(avgSleep)}
+                    x2={chartWidth - paddingRight}
+                    y2={getSleepY(avgSleep)}
+                    stroke="#6366f1"
+                    strokeWidth={1}
+                    strokeDasharray="6,3"
+                    opacity={0.6}
+                  />
+                )}
               </svg>
             </div>
           </div>
@@ -267,6 +321,11 @@ export function LifestyleTrend({ data, daysInMonth }: LifestyleTrendProps) {
             <h4 className="text-sm font-medium mb-2 flex items-center gap-1.5">
               <div className="w-3 h-3 rounded-full bg-violet-500" />
               睡眠の質（1〜5）
+              {avgSleepQuality !== null && (
+                <span className="text-xs font-normal text-muted-foreground">
+                  — 平均: <span className="font-semibold text-violet-500">{avgSleepQuality}</span>
+                </span>
+              )}
             </h4>
             <div className="w-full overflow-x-auto">
               <svg
@@ -327,6 +386,19 @@ export function LifestyleTrend({ data, daysInMonth }: LifestyleTrendProps) {
                     strokeWidth={1.5}
                   />
                 ))}
+                {/* 睡眠の質平均線 */}
+                {avgSleepQuality !== null && (
+                  <line
+                    x1={paddingLeft}
+                    y1={getSleepQualityY(avgSleepQuality)}
+                    x2={chartWidth - paddingRight}
+                    y2={getSleepQualityY(avgSleepQuality)}
+                    stroke="#8b5cf6"
+                    strokeWidth={1}
+                    strokeDasharray="6,3"
+                    opacity={0.6}
+                  />
+                )}
               </svg>
             </div>
           </div>
