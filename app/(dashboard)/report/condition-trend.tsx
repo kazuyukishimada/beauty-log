@@ -196,6 +196,34 @@ export function ConditionTrend({ data, daysInMonth }: ConditionTrendProps) {
                 ))}
               </>
             )}
+
+            {/* 肌平均線 */}
+            {avgFace !== null && (
+              <line
+                x1={paddingLeft}
+                y1={getY(avgFace)}
+                x2={chartWidth - paddingRight}
+                y2={getY(avgFace)}
+                stroke="#ec4899"
+                strokeWidth={1}
+                strokeDasharray="6,3"
+                opacity={0.6}
+              />
+            )}
+
+            {/* 髪平均線 */}
+            {avgHair !== null && (
+              <line
+                x1={paddingLeft}
+                y1={getY(avgHair)}
+                x2={chartWidth - paddingRight}
+                y2={getY(avgHair)}
+                stroke="#0ea5e9"
+                strokeWidth={1}
+                strokeDasharray="6,3"
+                opacity={0.6}
+              />
+            )}
           </svg>
 
           {/* 凡例 */}
