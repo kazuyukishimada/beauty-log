@@ -12,14 +12,7 @@ import {
   updateSalon,
   deleteSalon,
 } from '@/app/actions/salon'
-
-const CATEGORIES = [
-  'エステ',
-  '美容皮膚科',
-  'ネイル',
-  'まつげサロン',
-  'その他',
-]
+import { TREATMENT_CATEGORIES } from '@/lib/constants'
 
 interface Salon {
   id: string
@@ -47,7 +40,7 @@ export function SalonsSection({
   const [editingSalonId, setEditingSalonId] = useState<string | null>(null)
 
   const [name, setName] = useState('')
-  const [category, setCategory] = useState(CATEGORIES[0])
+  const [category, setCategory] = useState<string>(TREATMENT_CATEGORIES[0])
   const [phone, setPhone] = useState('')
   const [address, setAddress] = useState('')
   const [url, setUrl] = useState('')
@@ -64,7 +57,7 @@ export function SalonsSection({
 
   const resetForm = () => {
     setName('')
-    setCategory(CATEGORIES[0])
+    setCategory(TREATMENT_CATEGORIES[0])
     setPhone('')
     setAddress('')
     setUrl('')
@@ -243,7 +236,7 @@ export function SalonsSection({
                       onChange={(e) => setCategory(e.target.value)}
                       className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                     >
-                      {CATEGORIES.map((cat) => (
+                      {TREATMENT_CATEGORIES.map((cat) => (
                         <option key={cat} value={cat}>{cat}</option>
                       ))}
                     </select>

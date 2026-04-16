@@ -8,17 +8,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { createBeautyExpense, getBeautyExpensesByMonth, deleteBeautyExpense } from '@/app/actions/beauty-expense'
-
-const CATEGORIES = [
-  'スキンケア',
-  'メイク',
-  'ヘアケア',
-  'ネイル',
-  'エステ・サロン',
-  'サプリ・内側ケア',
-  'その他',
-]
+import {
+  createBeautyExpense,
+  getBeautyExpensesByMonth,
+  deleteBeautyExpense,
+} from '@/app/actions/beauty-expense'
+import { BEAUTY_EXPENSE_CATEGORIES } from '@/lib/constants'
 
 interface BeautyExpense {
   id: string
@@ -47,7 +42,7 @@ export function BeautyExpenseSection({
   // デフォルトの日付は今日
   const todayStr = format(new Date(), 'yyyy-MM-dd')
   const [expenseDate, setExpenseDate] = useState(todayStr)
-  const [category, setCategory] = useState(CATEGORIES[0])
+  const [category, setCategory] = useState<string>(BEAUTY_EXPENSE_CATEGORIES[0])
   const [amount, setAmount] = useState('')
   const [memo, setMemo] = useState('')
 
@@ -76,7 +71,7 @@ export function BeautyExpenseSection({
       }
       // フォームリセット
       setExpenseDate(todayStr)
-      setCategory(CATEGORIES[0])
+      setCategory(BEAUTY_EXPENSE_CATEGORIES[0])
       setAmount('')
       setMemo('')
       setErrorMessage(null)
@@ -190,7 +185,7 @@ export function BeautyExpenseSection({
                       onChange={(e) => setCategory(e.target.value)}
                       className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                     >
-                      {CATEGORIES.map((cat) => (
+                      {BEAUTY_EXPENSE_CATEGORIES.map((cat) => (
                         <option key={cat} value={cat}>
                           {cat}
                         </option>

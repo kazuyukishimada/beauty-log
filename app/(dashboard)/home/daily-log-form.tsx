@@ -25,6 +25,12 @@ import {
   Heart,
   Cloud,
 } from 'lucide-react'
+import {
+  FACE_ITEM_OPTIONS,
+  HAIR_ITEM_OPTIONS,
+  SKIN_CONDITION_OPTIONS,
+  WEATHER_OPTIONS,
+} from '@/lib/constants'
 
 interface DailyLogFormProps {
   selectedDate: Date | null
@@ -48,11 +54,6 @@ interface DailyLogFormProps {
   onClose: () => void
   onSave?: () => void
 }
-
-const FACE_ITEM_OPTIONS = ['化粧水', '乳液', 'クリーム', 'パック', '美容液']
-const HAIR_ITEM_OPTIONS = ['シャンプー', 'リンス', 'コンディショナー', 'ヘアオイル']
-const SKIN_CONDITION_OPTIONS = ['乾燥', 'テカリ', 'ニキビ', '赤み', 'かゆみ', 'くすみ', '毛穴', 'シミ']
-const WEATHER_OPTIONS = ['晴れ', '曇り', '雨', '雪']
 
 export default function DailyLogForm({
   selectedDate,
@@ -212,7 +213,7 @@ export default function DailyLogForm({
   }, [onSave, onClose])
 
   useEffect(() => {
-    if (state?.success) {
+    if (state && 'success' in state) {
       onSaveRef.current?.()
       onCloseRef.current()
     }
@@ -242,7 +243,7 @@ export default function DailyLogForm({
               {state.error}
             </div>
           )}
-          {state?.success && (
+          {state && 'success' in state && (
             <div className="rounded-md bg-green-500/15 p-3 text-sm text-green-600">
               保存しました
             </div>
