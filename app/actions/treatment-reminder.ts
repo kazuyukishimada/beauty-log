@@ -1,12 +1,12 @@
 'use server'
 
-import { getCurrentUser } from '@/app/api/auth'
+import { getCurrentUser } from '@/lib/repositories/auth'
 import {
   createTreatmentReminder as apiCreate,
   getTreatmentReminders as apiGetAll,
   toggleTreatmentReminder as apiToggle,
   deleteTreatmentReminder as apiDelete,
-} from '@/app/api/treatment-reminder'
+} from '@/lib/repositories/treatment-reminder'
 
 export async function createTreatmentReminder(formData: FormData) {
   const user = await getCurrentUser()

@@ -13,8 +13,8 @@ import {
   getMonthlyExpenseSummary,
   getMonthlySummary,
 } from '@/app/actions/report'
-import type { DailyCompletionRate, ExpenseSummary, MonthlySummaryData } from '@/app/api/report'
-import type { DailyLog } from '@/app/api/daily-log'
+import type { DailyCompletionRate, ExpenseSummary, MonthlySummaryData } from '@/types/report'
+import type { DailyLog } from '@/types/daily-log'
 
 interface ReportClientProps {
   initialYear: number

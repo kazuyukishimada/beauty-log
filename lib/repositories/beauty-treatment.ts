@@ -1,30 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
-
-export interface BeautyTreatment {
-  id: string
-  user_id: string
-  salon_id: string | null
-  treatment_date: string
-  category: string
-  menu: string
-  amount: number | null
-  satisfaction: number | null
-  memo: string | null
-  next_reservation_date: string | null
-  created_at: string
-  updated_at: string
-}
-
-export interface BeautyTreatmentInput {
-  salon_id?: string | null
-  treatment_date: string
-  category: string
-  menu: string
-  amount?: number | null
-  satisfaction?: number | null
-  memo?: string | null
-  next_reservation_date?: string | null
-}
+import type { BeautyTreatment, BeautyTreatmentInput } from '@/types/beauty-treatment'
 
 /**
  * 施術記録を保存（新規作成）

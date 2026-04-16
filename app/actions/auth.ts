@@ -1,6 +1,6 @@
 'use server'
 
-import { loginUser, signupUser, logoutUser } from '@/app/api/auth'
+import { loginUser, signupUser, logoutUser } from '@/lib/repositories/auth'
 import { redirect } from 'next/navigation'
 
 export async function login(

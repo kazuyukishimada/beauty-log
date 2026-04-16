@@ -1,19 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
-
-export interface CheckItemMaster {
-  id: string
-  label: string
-  category: 'morning' | 'night'
-  sort_order: number
-}
-
-export interface UserCheckItem {
-  id: string
-  master_item_id: string
-  label: string
-  category: 'morning' | 'night'
-  sort_order: number
-}
+import type { CheckItemMaster, UserCheckItem } from '@/types/check-items'
 
 /**
  * マスタ項目取得

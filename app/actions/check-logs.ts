@@ -1,11 +1,11 @@
 'use server'
 
-import { getCurrentUser } from '@/app/api/auth'
+import { getCurrentUser } from '@/lib/repositories/auth'
 import {
   updateCheckLogs as apiUpdateCheckLogs,
   getCheckLogs as apiGetCheckLogs,
   getTodayCompletionRate as apiGetTodayCompletionRate,
-} from '@/app/api/check-logs'
+} from '@/lib/repositories/check-logs'
 
 export async function updateCheckLogs(
   logDate: string,

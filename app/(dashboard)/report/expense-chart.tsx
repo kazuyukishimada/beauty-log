@@ -1,7 +1,7 @@
 'use client'
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import type { ExpenseSummary } from '@/app/api/report'
+import type { ExpenseSummary } from '@/types/report'
 
 interface ExpenseChartProps {
   summary: ExpenseSummary[]

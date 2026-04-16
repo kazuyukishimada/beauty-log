@@ -1,7 +1,7 @@
 'use client'
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import type { MonthlySummaryData } from '@/app/api/report'
+import type { MonthlySummaryData } from '@/types/report'
 import { Sparkles, Scissors, CheckCircle, Wallet, CalendarDays, Droplets, Moon, AlertCircle } from 'lucide-react'
 
 interface MonthlySummaryProps {

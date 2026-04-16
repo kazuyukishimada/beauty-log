@@ -1,11 +1,11 @@
 'use server'
 
-import { getCurrentUser } from '@/app/api/auth'
+import { getCurrentUser } from '@/lib/repositories/auth'
 import {
   createBeautyTreatment as apiCreate,
   getBeautyTreatments as apiGetAll,
   deleteBeautyTreatment as apiDelete,
-} from '@/app/api/beauty-treatment'
+} from '@/lib/repositories/beauty-treatment'
 
 export async function createBeautyTreatment(formData: FormData) {
   const user = await getCurrentUser()

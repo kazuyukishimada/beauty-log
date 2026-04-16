@@ -1,12 +1,12 @@
 'use server'
 
-import { getCurrentUser } from '@/app/api/auth'
+import { getCurrentUser } from '@/lib/repositories/auth'
 import {
   getCheckItemMasters as apiGetCheckItemMasters,
   getUserCheckItems as apiGetUserCheckItems,
   saveUserCheckItems as apiSaveUserCheckItems,
   getDefaultCheckItems as apiGetDefaultCheckItems,
-} from '@/app/api/check-items'
+} from '@/lib/repositories/check-items'
 
 // NOTE:
 // このモジュールで扱うチェックリスト項目はすべて `mst_check_items` テーブルをマスタとし、
