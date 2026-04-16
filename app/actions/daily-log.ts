@@ -1,11 +1,11 @@
 'use server'
 
-import { getCurrentUser } from '@/app/api/auth'
+import { getCurrentUser } from '@/lib/repositories/auth'
 import {
   saveDailyLog as apiSaveDailyLog,
   getDailyLog as apiGetDailyLog,
   getDailyLogsByMonth as apiGetDailyLogsByMonth,
-} from '@/app/api/daily-log'
+} from '@/lib/repositories/daily-log'
 
 export async function saveDailyLog(formData: FormData) {
   const user = await getCurrentUser()

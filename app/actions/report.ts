@@ -1,12 +1,12 @@
 'use server'
 
-import { getCurrentUser } from '@/app/api/auth'
+import { getCurrentUser } from '@/lib/repositories/auth'
 import {
   getMonthlyCompletionRates as apiGetMonthlyCompletionRates,
   getMonthlyDailyLogs as apiGetMonthlyDailyLogs,
   getMonthlyExpenseSummary as apiGetMonthlyExpenseSummary,
   getMonthlySummary as apiGetMonthlySummary,
-} from '@/app/api/report'
+} from '@/lib/repositories/report'
 
 export async function getMonthlyCompletionRates(year: number, month: number) {
   const user = await getCurrentUser()

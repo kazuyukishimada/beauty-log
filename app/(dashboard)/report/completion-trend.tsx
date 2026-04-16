@@ -1,7 +1,7 @@
 'use client'
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import type { DailyCompletionRate } from '@/app/api/report'
+import type { DailyCompletionRate } from '@/types/report'
 
 interface CompletionTrendProps {
   data: DailyCompletionRate[]

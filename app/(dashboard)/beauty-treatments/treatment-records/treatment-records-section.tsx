@@ -13,14 +13,7 @@ import {
   getBeautyTreatments,
   deleteBeautyTreatment,
 } from '@/app/actions/beauty-treatment'
-
-const CATEGORIES = [
-  'エステ',
-  '美容皮膚科',
-  'ネイル',
-  'まつげサロン',
-  'その他',
-]
+import { TREATMENT_CATEGORIES } from '@/lib/constants'
 
 interface Salon {
   id: string
@@ -56,7 +49,7 @@ export function TreatmentRecordsSection({
 
   const todayStr = format(new Date(), 'yyyy-MM-dd')
   const [treatmentDate, setTreatmentDate] = useState(todayStr)
-  const [category, setCategory] = useState(CATEGORIES[0])
+  const [category, setCategory] = useState<string>(TREATMENT_CATEGORIES[0])
   const [menu, setMenu] = useState('')
   const [salonId, setSalonId] = useState('')
   const [amount, setAmount] = useState('')
@@ -71,7 +64,7 @@ export function TreatmentRecordsSection({
 
   const resetForm = () => {
     setTreatmentDate(todayStr)
-    setCategory(CATEGORIES[0])
+    setCategory(TREATMENT_CATEGORIES[0])
     setMenu('')
     setSalonId('')
     setAmount('')
@@ -225,7 +218,7 @@ export function TreatmentRecordsSection({
                       onChange={(e) => setCategory(e.target.value)}
                       className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                     >
-                      {CATEGORIES.map((cat) => (
+                      {TREATMENT_CATEGORIES.map((cat) => (
                         <option key={cat} value={cat}>{cat}</option>
                       ))}
                     </select>

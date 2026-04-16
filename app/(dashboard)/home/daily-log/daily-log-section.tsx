@@ -5,7 +5,7 @@ import { format } from 'date-fns'
 import { Calendar } from '@/components/ui/calendar'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
-import DailyLogForm from '../daily-log-form'
+import DailyLogForm from './daily-log-form'
 import { getDailyLog, getDailyLogsByMonth } from '@/app/actions/daily-log'
 import { BeautyExpenseSection } from '../beauty-expense/beauty-expense-section'
 

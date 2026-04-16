@@ -1,22 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
-
-export interface BeautyExpense {
-  id: string
-  user_id: string
-  expense_date: string
-  category: string
-  amount: number
-  memo: string | null
-  created_at: string
-  updated_at: string
-}
-
-export interface BeautyExpenseInput {
-  expense_date: string
-  category: string
-  amount: number
-  memo?: string | null
-}
+import type { BeautyExpense, BeautyExpenseInput } from '@/types/beauty-expense'
 
 /**
  * 美容代を保存（新規作成）

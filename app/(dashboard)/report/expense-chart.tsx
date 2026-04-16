@@ -1,27 +1,16 @@
 'use client'
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import type { ExpenseSummary } from '@/app/api/report'
+import type { ExpenseSummary } from '@/types/report'
+import { EXPENSE_CATEGORY_COLORS, CHART_FALLBACK_COLORS } from '@/lib/constants'
 
 interface ExpenseChartProps {
   summary: ExpenseSummary[]
   grandTotal: number
 }
 
-// カテゴリごとの色
-const CATEGORY_COLORS: Record<string, string> = {
-  'スキンケア': '#ec4899',
-  'メイク': '#f97316',
-  'ヘアケア': '#0ea5e9',
-  'ネイル': '#a855f7',
-  'エステ・サロン': '#10b981',
-  'サプリ・内側ケア': '#eab308',
-  'その他': '#6b7280',
-}
-
 const getColor = (category: string, index: number) => {
-  const fallbackColors = ['#ec4899', '#0ea5e9', '#f97316', '#a855f7', '#10b981', '#eab308', '#6b7280']
-  return CATEGORY_COLORS[category] || fallbackColors[index % fallbackColors.length]
+  return EXPENSE_CATEGORY_COLORS[category] || CHART_FALLBACK_COLORS[index % CHART_FALLBACK_COLORS.length]
 }
 
 export function ExpenseChart({ summary, grandTotal }: ExpenseChartProps) {

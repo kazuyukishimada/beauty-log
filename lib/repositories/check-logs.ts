@@ -1,9 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
-
-export interface CheckLogsResult {
-  morning: string[]
-  evening: string[]
-}
+import type { CheckLogsResult } from '@/types/check-logs'
+import { calculateCompletionRate } from '@/lib/services/checklist-service'
 
 /**
  * チェックログ更新
@@ -175,14 +172,7 @@ export async function getTodayCompletionRate(userId: string, logDate: string) {
   const checkedItemIds = new Set(checkedLogs?.map((log) => log.item_id) || [])
   const checkedCount = checkedItemIds.size
 
-  // 達成率を計算（0-100%）
-  const completionRate = Math.round((checkedCount / total) * 100)
-
-  const result = {
-    completionRate,
-    checkedCount,
-    totalCount: total,
-  }
+  const result = calculateCompletionRate(checkedCount, total)
 
   console.log('[getTodayCompletionRate] result', result)
   return result

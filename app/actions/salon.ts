@@ -1,12 +1,12 @@
 'use server'
 
-import { getCurrentUser } from '@/app/api/auth'
+import { getCurrentUser } from '@/lib/repositories/auth'
 import {
   createSalon as apiCreate,
   getSalons as apiGetAll,
   updateSalon as apiUpdate,
   deleteSalon as apiDelete,
-} from '@/app/api/salon'
+} from '@/lib/repositories/salon'
 
 export async function createSalon(formData: FormData) {
   const user = await getCurrentUser()

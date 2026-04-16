@@ -1,5 +1,4 @@
 import { createClient } from '@/lib/supabase/server'
-import type { SupabaseClient } from '@supabase/supabase-js'
 
 /**
  * 現在のログインユーザーを取得
