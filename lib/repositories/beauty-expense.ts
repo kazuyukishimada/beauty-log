@@ -60,6 +60,27 @@ export async function getBeautyExpensesByMonth(
 }
 
 /**
+ * 美容代の全件取得
+ */
+export async function getAllBeautyExpenses(
+  userId: string
+): Promise<BeautyExpense[]> {
+  const supabase = await createClient()
+
+  const { data, error } = await supabase
+    .from('beauty_expenses')
+    .select('*')
+    .eq('user_id', userId)
+    .order('expense_date', { ascending: false })
+
+  if (error || !data) {
+    return []
+  }
+
+  return data as BeautyExpense[]
+}
+
+/**
  * 美容代を削除
  */
 export async function deleteBeautyExpense(

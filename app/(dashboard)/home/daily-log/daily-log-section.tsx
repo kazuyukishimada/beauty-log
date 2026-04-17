@@ -117,25 +117,15 @@ export function DailyLogSection({
 
   return (
     <>
-      <div className="flex flex-col md:flex-row gap-4 w-full">
-        {/* 左: 美容代フォーム */}
-        <div className="w-full md:w-1/2">
-          <BeautyExpenseSection
-            initialExpenses={initialExpenses}
-            currentYear={currentYear}
-            currentMonth={currentMonthNum}
-          />
-        </div>
-
-        {/* 右: カレンダー */}
-        <Card className="w-full md:w-1/2">
+      {/* カレンダー（メイン・フル幅） */}
+      <Card className="w-full">
         <CardHeader>
           <CardTitle className="text-lg md:text-xl">記録</CardTitle>
           <CardDescription className="text-xs md:text-sm">
             日付を選択してください
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="flex justify-center">
           <Calendar
             mode="single"
             selected={selectedDate || undefined}
@@ -150,8 +140,15 @@ export function DailyLogSection({
             className="rounded-md border w-full"
           />
         </CardContent>
-        </Card>
-      </div>
+      </Card>
+
+      {/* 美容代記録（今月分の最新10件） */}
+      <BeautyExpenseSection
+        initialExpenses={initialExpenses}
+        currentYear={currentYear}
+        currentMonth={currentMonthNum}
+        maxItems={10}
+      />
 
       {/* 日記入力フォーム（スライドイン） */}
       {isFormOpen && selectedDate && (
