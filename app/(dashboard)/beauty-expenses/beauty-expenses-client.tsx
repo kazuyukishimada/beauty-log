@@ -158,8 +158,16 @@ export default function BeautyExpensesClient({
                       {monthExpenses.map((expense) => (
                         <div
                           key={expense.id}
+                          role="button"
+                          tabIndex={0}
                           className="flex items-center justify-between rounded-md border p-2 text-sm cursor-pointer hover:bg-accent/50 transition-colors"
                           onClick={() => openEditModal(expense)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault()
+                              openEditModal(expense)
+                            }
+                          }}
                         >
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2">
@@ -182,7 +190,7 @@ export default function BeautyExpensesClient({
                               }}
                               disabled={isPending}
                               className="text-muted-foreground hover:text-red-500 transition-colors"
-                              aria-label="削除"
+                              aria-label={`${expense.category} ¥${expense.amount.toLocaleString()} を削除`}
                             >
                               <Trash2 className="h-4 w-4" />
                             </button>
