@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
   createBeautyExpense,
+  updateBeautyExpense,
   getAllBeautyExpenses,
   deleteBeautyExpense,
 } from '@/app/actions/beauty-expense'
@@ -34,6 +35,7 @@ export default function BeautyExpensesClient({
   const [isPending, startTransition] = useTransition()
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const [editingExpense, setEditingExpense] = useState<BeautyExpense | null>(null)
 
   const todayStr = format(new Date(), 'yyyy-MM-dd')
   const [expenseDate, setExpenseDate] = useState(todayStr)
@@ -48,6 +50,26 @@ export default function BeautyExpensesClient({
     setExpenses(data)
   }
 
+  const openAddModal = () => {
+    setEditingExpense(null)
+    setExpenseDate(todayStr)
+    setCategory(BEAUTY_EXPENSE_CATEGORIES[0])
+    setAmount('')
+    setMemo('')
+    setErrorMessage(null)
+    setIsModalOpen(true)
+  }
+
+  const openEditModal = (expense: BeautyExpense) => {
+    setEditingExpense(expense)
+    setExpenseDate(expense.expense_date)
+    setCategory(expense.category)
+    setAmount(String(expense.amount))
+    setMemo(expense.memo ?? '')
+    setErrorMessage(null)
+    setIsModalOpen(true)
+  }
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     setErrorMessage(null)
@@ -59,7 +81,9 @@ export default function BeautyExpensesClient({
     formData.set('memo', memo)
 
     startTransition(async () => {
-      const result = await createBeautyExpense(formData)
+      const result = editingExpense
+        ? await updateBeautyExpense(editingExpense.id, formData)
+        : await createBeautyExpense(formData)
       if ('error' in result) {
         setErrorMessage(result.error)
         return
@@ -69,6 +93,7 @@ export default function BeautyExpensesClient({
       setAmount('')
       setMemo('')
       setErrorMessage(null)
+      setEditingExpense(null)
       setIsModalOpen(false)
       await refreshExpenses()
     })
@@ -107,7 +132,7 @@ export default function BeautyExpensesClient({
                 合計: ¥{totalAmount.toLocaleString()}
               </p>
             </div>
-            <Button onClick={() => setIsModalOpen(true)} size="sm">
+            <Button onClick={openAddModal} size="sm">
               <Plus className="h-4 w-4 mr-1" />
               追加
             </Button>
@@ -133,7 +158,8 @@ export default function BeautyExpensesClient({
                       {monthExpenses.map((expense) => (
                         <div
                           key={expense.id}
-                          className="flex items-center justify-between rounded-md border p-2 text-sm"
+                          className="flex items-center justify-between rounded-md border p-2 text-sm cursor-pointer hover:bg-accent/50 transition-colors"
+                          onClick={() => openEditModal(expense)}
                         >
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2">
@@ -150,7 +176,10 @@ export default function BeautyExpensesClient({
                             <span className="font-semibold">¥{expense.amount.toLocaleString()}</span>
                             <button
                               type="button"
-                              onClick={() => handleDelete(expense.id)}
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                handleDelete(expense.id)
+                              }}
                               disabled={isPending}
                               className="text-muted-foreground hover:text-red-500 transition-colors"
                               aria-label="削除"
@@ -183,7 +212,7 @@ export default function BeautyExpensesClient({
           <div className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-full max-w-md">
             <Card>
               <CardHeader>
-                <CardTitle>美容代を追加</CardTitle>
+                <CardTitle>{editingExpense ? '美容代を編集' : '美容代を追加'}</CardTitle>
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleSubmit} className="space-y-3">
@@ -254,7 +283,7 @@ export default function BeautyExpensesClient({
                       キャンセル
                     </Button>
                     <Button type="submit" disabled={isPending} className="flex-1">
-                      {isPending ? '保存中...' : '追加'}
+                      {isPending ? '保存中...' : editingExpense ? '更新' : '追加'}
                     </Button>
                   </div>
                 </form>

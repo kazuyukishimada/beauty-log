@@ -81,6 +81,36 @@ export async function getAllBeautyExpenses(
 }
 
 /**
+ * 美容代を更新
+ */
+export async function updateBeautyExpense(
+  userId: string,
+  expenseId: string,
+  input: BeautyExpenseInput
+): Promise<{ success: true; data: BeautyExpense } | { error: string }> {
+  const supabase = await createClient()
+
+  const { data, error } = await supabase
+    .from('beauty_expenses')
+    .update({
+      expense_date: input.expense_date,
+      category: input.category,
+      amount: input.amount,
+      memo: input.memo ?? null,
+    })
+    .eq('id', expenseId)
+    .eq('user_id', userId)
+    .select()
+    .single()
+
+  if (error || !data) {
+    return { error: error?.message ?? '更新に失敗しました' }
+  }
+
+  return { success: true, data: data as BeautyExpense }
+}
+
+/**
  * 美容代を削除
  */
 export async function deleteBeautyExpense(
