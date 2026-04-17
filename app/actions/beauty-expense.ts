@@ -4,6 +4,7 @@ import { getCurrentUser } from '@/lib/repositories/auth'
 import {
   createBeautyExpense as apiCreate,
   getBeautyExpensesByMonth as apiGetByMonth,
+  getAllBeautyExpenses as apiGetAll,
   deleteBeautyExpense as apiDelete,
 } from '@/lib/repositories/beauty-expense'
 
@@ -51,4 +52,13 @@ export async function deleteBeautyExpense(expenseId: string) {
   }
 
   return apiDelete(user.id, expenseId)
+}
+
+export async function getAllBeautyExpenses() {
+  const user = await getCurrentUser()
+  if (!user) {
+    return []
+  }
+
+  return apiGetAll(user.id)
 }

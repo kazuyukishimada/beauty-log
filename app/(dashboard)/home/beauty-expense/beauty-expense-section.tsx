@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react'
 import { format } from 'date-fns'
 import { ja } from 'date-fns/locale'
 import { Trash2, Plus } from 'lucide-react'
+import Link from 'next/link'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -27,12 +28,14 @@ interface BeautyExpenseSectionProps {
   initialExpenses: BeautyExpense[]
   currentYear: number
   currentMonth: number
+  maxItems?: number
 }
 
 export function BeautyExpenseSection({
   initialExpenses,
   currentYear,
   currentMonth,
+  maxItems,
 }: BeautyExpenseSectionProps) {
   const [expenses, setExpenses] = useState<BeautyExpense[]>(initialExpenses)
   const [isPending, startTransition] = useTransition()
@@ -47,6 +50,8 @@ export function BeautyExpenseSection({
   const [memo, setMemo] = useState('')
 
   const totalAmount = expenses.reduce((sum, e) => sum + e.amount, 0)
+  const displayExpenses = maxItems ? expenses.slice(0, maxItems) : expenses
+  const hasMore = maxItems ? expenses.length > maxItems : false
 
   const refreshExpenses = async () => {
     const data = await getBeautyExpensesByMonth(currentYear, currentMonth)
@@ -113,7 +118,7 @@ export function BeautyExpenseSection({
           {/* 履歴リスト */}
           {expenses.length > 0 ? (
             <div className="space-y-2 max-h-96 overflow-y-auto">
-              {expenses.map((expense) => (
+              {displayExpenses.map((expense) => (
                 <div
                   key={expense.id}
                   className="flex items-center justify-between rounded-md border p-2 text-sm"
@@ -148,6 +153,18 @@ export function BeautyExpenseSection({
             <p className="text-sm text-muted-foreground text-center py-8">
               今月の記録はまだありません
             </p>
+          )}
+
+          {/* もっと見るリンク */}
+          {hasMore && (
+            <div className="pt-2 text-center">
+              <Link
+                href="/beauty-expenses"
+                className="text-sm text-primary hover:underline"
+              >
+                すべての記録を見る →
+              </Link>
+            </div>
           )}
         </CardContent>
       </Card>
