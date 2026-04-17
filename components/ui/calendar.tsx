@@ -10,9 +10,8 @@ import { buttonVariants } from "@/components/ui/button"
 
 export type CalendarProps = React.ComponentProps<typeof DayPicker>
 
-function CustomNav(props: NavProps) {
+function CustomNav(_props: NavProps) {
   // Nav is hidden because prev/next buttons are rendered inline with MonthCaption
-  void props
   return <></>
 }
 
