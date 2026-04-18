@@ -6,7 +6,7 @@ import { calculateDailyCompletionRates } from '@/lib/services/checklist-service'
 import { calculateExpenseSummary, calculateMonthlySummary } from '@/lib/services/report-service'
 
 /**
- * 月内の日別チェックリスト達成率を取得
+ * 月内の日別チェックリスト達成率を取得（daily_logsの配列カラムから計算）
  */
 export async function getMonthlyCompletionRates(
   userId: string,
@@ -31,19 +31,19 @@ export async function getMonthlyCompletionRates(
     return []
   }
 
-  // 月内の全チェックログを取得
-  const { data: checkLogs, error } = await supabase
-    .from('check_logs')
-    .select('item_id, log_date')
+  // 月内のdaily_logsからチェック済みアイテムを取得
+  const { data: dailyLogs, error } = await supabase
+    .from('daily_logs')
+    .select('log_date, morning_checked_items, evening_checked_items')
     .eq('user_id', userId)
     .gte('log_date', startDate)
     .lte('log_date', endDate)
 
-  if (error || !checkLogs) {
+  if (error || !dailyLogs) {
     return []
   }
 
-  return calculateDailyCompletionRates(checkLogs, total)
+  return calculateDailyCompletionRates(dailyLogs, total)
 }
 
 /**

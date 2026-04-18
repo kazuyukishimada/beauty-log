@@ -17,6 +17,8 @@ export interface DailyLog {
   weather: string | null
   temperature: number | null
   humidity: number | null
+  morning_checked_items: string[]
+  evening_checked_items: string[]
   created_at: string
   updated_at: string
 }
