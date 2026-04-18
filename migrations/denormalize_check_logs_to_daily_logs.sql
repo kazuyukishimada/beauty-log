@@ -11,9 +11,10 @@ ADD COLUMN IF NOT EXISTS evening_checked_items UUID[] DEFAULT '{}';
 UPDATE daily_logs dl
 SET morning_checked_items = sub.item_ids
 FROM (
-  SELECT cl.user_id, cl.log_date, ARRAY_AGG(cl.master_item_id ORDER BY cl.master_item_id) AS item_ids
+  SELECT cl.user_id, cl.log_date, ARRAY_AGG(uci.master_item_id ORDER BY uci.master_item_id) AS item_ids
   FROM check_logs cl
-  JOIN mst_check_items mci ON mci.id = cl.master_item_id
+  JOIN user_check_items uci ON uci.id = cl.item_id
+  JOIN mst_check_items mci ON mci.id = uci.master_item_id
   WHERE mci.category = 'morning'
   GROUP BY cl.user_id, cl.log_date
 ) sub
@@ -23,9 +24,10 @@ WHERE dl.user_id = sub.user_id AND dl.log_date = sub.log_date;
 UPDATE daily_logs dl
 SET evening_checked_items = sub.item_ids
 FROM (
-  SELECT cl.user_id, cl.log_date, ARRAY_AGG(cl.master_item_id ORDER BY cl.master_item_id) AS item_ids
+  SELECT cl.user_id, cl.log_date, ARRAY_AGG(uci.master_item_id ORDER BY uci.master_item_id) AS item_ids
   FROM check_logs cl
-  JOIN mst_check_items mci ON mci.id = cl.master_item_id
+  JOIN user_check_items uci ON uci.id = cl.item_id
+  JOIN mst_check_items mci ON mci.id = uci.master_item_id
   WHERE mci.category = 'night'
   GROUP BY cl.user_id, cl.log_date
 ) sub
@@ -38,17 +40,18 @@ SELECT
   cl.user_id,
   cl.log_date,
   COALESCE(
-    ARRAY_AGG(cl.master_item_id ORDER BY cl.master_item_id)
+    ARRAY_AGG(uci.master_item_id ORDER BY uci.master_item_id)
       FILTER (WHERE mci.category = 'morning'),
     '{}'
   ),
   COALESCE(
-    ARRAY_AGG(cl.master_item_id ORDER BY cl.master_item_id)
+    ARRAY_AGG(uci.master_item_id ORDER BY uci.master_item_id)
       FILTER (WHERE mci.category = 'night'),
     '{}'
   )
 FROM check_logs cl
-JOIN mst_check_items mci ON mci.id = cl.master_item_id
+JOIN user_check_items uci ON uci.id = cl.item_id
+JOIN mst_check_items mci ON mci.id = uci.master_item_id
 WHERE NOT EXISTS (
   SELECT 1 FROM daily_logs dl
   WHERE dl.user_id = cl.user_id AND dl.log_date = cl.log_date
