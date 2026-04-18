@@ -11,5 +11,5 @@ WHERE face_condition_score IS NULL
 -- 既存のextra_itemsをface_itemsにコピー
 UPDATE daily_logs
 SET face_items = extra_items
-WHERE face_items = '{}'
+WHERE (face_items IS NULL OR face_items = '{}')
   AND extra_items IS NOT NULL;
