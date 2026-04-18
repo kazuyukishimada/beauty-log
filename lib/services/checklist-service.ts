@@ -16,35 +16,34 @@ export function calculateCompletionRate(checkedCount: number, totalCount: number
 }
 
 /**
- * 日付ごとのチェック達成率を計算
+ * 日付ごとのチェック達成率を計算（daily_logsの配列カラムから）
  */
 export function calculateDailyCompletionRates(
-  checkLogs: { item_id: string; log_date: string }[],
+  dailyLogs: { log_date: string; morning_checked_items: string[]; evening_checked_items: string[] }[],
   totalItemCount: number
 ) {
   if (totalItemCount === 0) {
     return []
   }
 
-  // 日付ごとにグループ化して達成率を計算
-  const dateMap = new Map<string, Set<string>>()
-
-  for (const log of checkLogs) {
-    if (!dateMap.has(log.log_date)) {
-      dateMap.set(log.log_date, new Set())
-    }
-    dateMap.get(log.log_date)!.add(log.item_id)
-  }
-
   const results: { date: string; rate: number; checkedCount: number; totalCount: number }[] = []
-  for (const [date, items] of dateMap) {
-    const checkedCount = items.size
-    results.push({
-      date,
-      rate: Math.round((checkedCount / totalItemCount) * 100),
-      checkedCount,
-      totalCount: totalItemCount,
-    })
+
+  for (const log of dailyLogs) {
+    const morningItems = log.morning_checked_items || []
+    const eveningItems = log.evening_checked_items || []
+
+    // 朝と夜のチェック済みアイテムを合算（重複排除）
+    const allCheckedItems = new Set([...morningItems, ...eveningItems])
+    const checkedCount = allCheckedItems.size
+
+    if (checkedCount > 0) {
+      results.push({
+        date: log.log_date,
+        rate: Math.round((checkedCount / totalItemCount) * 100),
+        checkedCount,
+        totalCount: totalItemCount,
+      })
+    }
   }
 
   // 日付順にソート
