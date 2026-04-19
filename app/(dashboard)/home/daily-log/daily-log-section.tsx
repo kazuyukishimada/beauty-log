@@ -161,7 +161,7 @@ export function DailyLogSection({
           {/* スライドインするフォーム */}
           <div
             className={cn(
-              'fixed right-0 top-0 h-full w-full max-w-md bg-background z-50 shadow-lg transition-transform duration-300 ease-in-out overflow-y-auto',
+              'fixed right-0 top-0 h-full w-full max-w-md md:max-w-none md:left-64 bg-background z-50 shadow-lg transition-transform duration-300 ease-in-out overflow-y-auto',
               isFormOpen ? 'translate-x-0' : 'translate-x-full'
             )}
           >
