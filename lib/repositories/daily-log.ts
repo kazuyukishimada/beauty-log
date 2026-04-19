@@ -65,6 +65,8 @@ export async function getDailyLog(
 
 /**
  * 月別データ取得
+ * face_condition_scoreとhair_condition_scoreが両方nullのレコード
+ * （チェックリストのみ入力済み）は除外する
  */
 export async function getDailyLogsByMonth(
   userId: string,
@@ -79,7 +81,7 @@ export async function getDailyLogsByMonth(
 
   const { data, error } = await supabase
     .from('daily_logs')
-    .select('log_date')
+    .select('log_date, face_condition_score, hair_condition_score')
     .eq('user_id', userId)
     .gte('log_date', startDate)
     .lte('log_date', endDate)
@@ -88,5 +90,8 @@ export async function getDailyLogsByMonth(
     return []
   }
 
-  return data.map((log) => log.log_date)
+  // チェックリストのみ入力済み（face/hair scoreがnull）のレコードは除外
+  return data
+    .filter((log) => log.face_condition_score !== null || log.hair_condition_score !== null)
+    .map((log) => log.log_date)
 }

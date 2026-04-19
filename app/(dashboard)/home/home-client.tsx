@@ -46,12 +46,6 @@ export default function HomeClient({
 
   return (
     <div className="container mx-auto p-4 md:p-6 space-y-4 md:space-y-6">
-      <DailyLogSection
-        initialLogDates={initialLogDates}
-        initialExpenses={initialExpenses}
-        currentMonth={month}
-      />
-
       <div className="flex flex-col md:flex-row gap-4 w-full">
         <ChecklistSection
           initialUserCheckItems={initialUserCheckItems}
@@ -59,6 +53,12 @@ export default function HomeClient({
         />
         <CompletionRateCard version={completionRateVersion} />
       </div>
+
+      <DailyLogSection
+        initialLogDates={initialLogDates}
+        initialExpenses={initialExpenses}
+        currentMonth={month}
+      />
     </div>
   )
 }
