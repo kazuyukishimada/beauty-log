@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { format } from 'date-fns'
 import { Calendar } from '@/components/ui/calendar'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -20,6 +20,10 @@ interface DailyLogSectionProps {
   initialLogDates?: string[]
   initialExpenses?: BeautyExpense[]
   currentMonth?: number
+}
+
+function getCacheKey(date: Date): string {
+  return `${date.getFullYear()}-${date.getMonth() + 1}`
 }
 
 export function DailyLogSection({
@@ -48,6 +52,38 @@ export function DailyLogSection({
   } | null>(null)
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [currentMonth, setCurrentMonth] = useState(new Date())
+
+  // プリフェッチ用キャッシュ（refで管理し、レンダリングに影響しない）
+  const logDatesCacheRef = useRef<Record<string, string[]>>({
+    [getCacheKey(new Date())]: initialLogDates,
+  })
+
+  const prefetchAdjacentMonths = (date: Date) => {
+    const prev = new Date(date.getFullYear(), date.getMonth() - 1, 1)
+    const next = new Date(date.getFullYear(), date.getMonth() + 1, 1)
+    const toFetch: [string, Date][] = []
+    const prevKey = getCacheKey(prev)
+    const nextKey = getCacheKey(next)
+    if (!logDatesCacheRef.current[prevKey]) toFetch.push([prevKey, prev])
+    if (!logDatesCacheRef.current[nextKey]) toFetch.push([nextKey, next])
+
+    if (toFetch.length > 0) {
+      Promise.all(
+        toFetch.map(([, d]) =>
+          getDailyLogsByMonth(d.getFullYear(), d.getMonth() + 1).catch(() => [] as string[])
+        )
+      ).then((results) => {
+        toFetch.forEach(([key], i) => {
+          logDatesCacheRef.current[key] = results[i]
+        })
+      })
+    }
+  }
+
+  // 初回マウント時に前後の月をプリフェッチ
+  useEffect(() => {
+    prefetchAdjacentMonths(new Date())
+  }, [])
 
   const handleDateSelect = async (date: Date | undefined) => {
     if (!date) return
@@ -88,21 +124,31 @@ export function DailyLogSection({
     setSelectedLogData(null)
   }
 
-  const refreshMonthData = async (baseDate: Date) => {
-    const year = baseDate.getFullYear()
-    const month = baseDate.getMonth() + 1
-    const dates = await getDailyLogsByMonth(year, month)
-    setLogDates(dates)
-  }
-
   const handleFormSave = async () => {
     // 保存後にカレンダーの記録済み日付を再取得
-    await refreshMonthData(currentMonth)
+    const key = getCacheKey(currentMonth)
+    const dates = await getDailyLogsByMonth(currentMonth.getFullYear(), currentMonth.getMonth() + 1)
+    logDatesCacheRef.current[key] = dates
+    setLogDates(dates)
   }
 
   const handleMonthChange = async (date: Date) => {
     setCurrentMonth(date)
-    await refreshMonthData(date)
+    const key = getCacheKey(date)
+
+    if (logDatesCacheRef.current[key]) {
+      // キャッシュにある場合は即座に反映
+      setLogDates(logDatesCacheRef.current[key])
+    } else {
+      // キャッシュにない場合はフェッチ（古いデータをクリアしてから取得）
+      setLogDates([])
+      const dates = await getDailyLogsByMonth(date.getFullYear(), date.getMonth() + 1)
+      logDatesCacheRef.current[key] = dates
+      setLogDates(dates)
+    }
+
+    // 新しい月の前後をプリフェッチ
+    prefetchAdjacentMonths(date)
   }
 
   // カレンダーの日付に記録があるかチェック
