@@ -265,7 +265,7 @@ export default function DailyLogForm({
 
           <MemoSection memo={memo} setMemo={setMemo} />
 
-          <div className="flex gap-2">
+          <div className="flex gap-2 pb-8">
             <Button type="submit" className="flex-1">
               保存
             </Button>
