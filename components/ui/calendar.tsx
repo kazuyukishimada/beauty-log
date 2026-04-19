@@ -78,7 +78,7 @@ function Calendar({
         range_end: "range-end",
         selected:
           "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground",
-        today: "bg-orange-100 text-orange-900",
+        today: "bg-orange-100 text-orange-900 rounded-md",
         outside:
           "text-muted-foreground opacity-50 aria-selected:bg-accent/50 aria-selected:text-muted-foreground aria-selected:opacity-30",
         disabled: "text-muted-foreground opacity-50",

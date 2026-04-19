@@ -135,7 +135,7 @@ export function DailyLogSection({
               logged: (date) => isDateLogged(date),
             }}
             modifiersClassNames={{
-              logged: 'bg-sky-200 border-sky-300',
+              logged: 'bg-sky-200 border-sky-300 rounded-md',
             }}
             className="rounded-md border w-full"
           />
