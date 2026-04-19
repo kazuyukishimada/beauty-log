@@ -1,9 +1,10 @@
 -- salons テーブル作成（お気に入りサロン情報管理）
+
 CREATE TABLE IF NOT EXISTS salons (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
-  category TEXT NOT NULL,            -- エステ, 美容皮膚科, ネイル, まつげサロン, その他
+  category TEXT NOT NULL,
   phone TEXT,
   address TEXT,
   url TEXT,
@@ -11,6 +12,9 @@ CREATE TABLE IF NOT EXISTS salons (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- インデックス
+CREATE INDEX IF NOT EXISTS idx_salons_user_id ON salons(user_id);
 
 -- RLS ポリシー
 ALTER TABLE salons ENABLE ROW LEVEL SECURITY;

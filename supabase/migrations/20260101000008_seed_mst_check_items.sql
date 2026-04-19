@@ -1,5 +1,4 @@
--- 初期マスタデータ投入
--- SupabaseダッシュボードのSQL Editorで実行してください
+-- mst_check_items 初期マスタデータ投入
 
 -- 朝のチェック項目
 INSERT INTO mst_check_items (label, category, sort_order) VALUES
