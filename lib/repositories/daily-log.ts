@@ -65,7 +65,8 @@ export async function getDailyLog(
 
 /**
  * 月別データ取得
- * チェックリストのみ入力済み（daily_log未入力）のレコードは除外する
+ * face_condition_scoreとhair_condition_scoreが両方nullのレコード
+ * （チェックリストのみ入力済み）は除外する
  */
 export async function getDailyLogsByMonth(
   userId: string,
