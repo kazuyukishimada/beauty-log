@@ -1,4 +1,5 @@
--- beauty_expenses テーブル作成
+-- beauty_expenses テーブル作成（美容費管理）
+
 CREATE TABLE IF NOT EXISTS beauty_expenses (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
@@ -9,6 +10,10 @@ CREATE TABLE IF NOT EXISTS beauty_expenses (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- インデックス
+CREATE INDEX IF NOT EXISTS idx_beauty_expenses_user_id ON beauty_expenses(user_id);
+CREATE INDEX IF NOT EXISTS idx_beauty_expenses_expense_date ON beauty_expenses(expense_date);
 
 -- RLS ポリシー
 ALTER TABLE beauty_expenses ENABLE ROW LEVEL SECURITY;
@@ -44,14 +49,6 @@ DO $$ BEGIN
 END $$;
 
 -- updated_at の自動更新トリガー
-CREATE OR REPLACE FUNCTION update_updated_at_column()
-RETURNS TRIGGER AS $$
-BEGIN
-  NEW.updated_at = NOW();
-  RETURN NEW;
-END;
-$$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS update_beauty_expenses_updated_at ON beauty_expenses;
 CREATE TRIGGER update_beauty_expenses_updated_at
   BEFORE UPDATE ON beauty_expenses
