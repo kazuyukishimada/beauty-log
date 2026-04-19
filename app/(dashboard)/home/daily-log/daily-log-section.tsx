@@ -4,7 +4,6 @@ import { useState } from 'react'
 import { format } from 'date-fns'
 import { Calendar } from '@/components/ui/calendar'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { cn } from '@/lib/utils'
 import DailyLogForm from './daily-log-form'
 import { getDailyLog, getDailyLogsByMonth } from '@/app/actions/daily-log'
 import { BeautyExpenseSection } from '../beauty-expense/beauty-expense-section'
@@ -150,7 +149,7 @@ export function DailyLogSection({
         maxItems={10}
       />
 
-      {/* 日記入力フォーム（スライドイン） */}
+      {/* 日記入力フォーム（中央モーダル） */}
       {isFormOpen && selectedDate && (
         <>
           {/* オーバーレイ */}
@@ -158,13 +157,8 @@ export function DailyLogSection({
             className="fixed inset-0 bg-black/50 z-40 transition-opacity"
             onClick={handleFormClose}
           />
-          {/* スライドインするフォーム */}
-          <div
-            className={cn(
-              'fixed right-0 top-0 h-full w-full max-w-md md:max-w-none md:left-64 bg-background z-50 shadow-lg transition-transform duration-300 ease-in-out overflow-y-auto',
-              isFormOpen ? 'translate-x-0' : 'translate-x-full'
-            )}
-          >
+          {/* 中央配置モーダル */}
+          <div className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-full max-w-lg max-h-[90vh] overflow-y-auto">
             <DailyLogForm
               selectedDate={selectedDate}
               initialData={selectedLogData}

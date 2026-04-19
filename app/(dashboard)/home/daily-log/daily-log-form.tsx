@@ -199,7 +199,7 @@ export default function DailyLogForm({
   if (!selectedDate) return null
 
   return (
-    <Card className="w-full h-full border-0 rounded-none shadow-none">
+    <Card className="w-full">
       <CardHeader>
         <div className="flex items-center justify-between">
           <div>
