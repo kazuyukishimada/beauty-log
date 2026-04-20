@@ -47,6 +47,7 @@ export async function saveDailyLog(formData: FormData) {
   const humidity = formData.get('humidity')
     ? parseInt(formData.get('humidity') as string)
     : null
+  const allergyChecks = formData.getAll('allergyChecks') as string[]
 
   if (!logDate) {
     return { error: '日付が必要です' }
@@ -76,6 +77,7 @@ export async function saveDailyLog(formData: FormData) {
     weather: weather || null,
     temperature: temperature,
     humidity: humidity,
+    allergy_checks: allergyChecks,
   })
 }
 

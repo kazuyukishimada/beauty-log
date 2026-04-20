@@ -19,6 +19,7 @@ export interface DailyLog {
   humidity: number | null
   morning_checked_items: string[]
   evening_checked_items: string[]
+  allergy_checks: string[]
   created_at: string
   updated_at: string
 }
@@ -40,4 +41,5 @@ export interface DailyLogInput {
   weather: string | null
   temperature: number | null
   humidity: number | null
+  allergy_checks: string[]
 }
