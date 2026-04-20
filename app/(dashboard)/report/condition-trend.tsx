@@ -18,7 +18,7 @@ export function ConditionTrend({ data, daysInMonth }: ConditionTrendProps) {
       <Card>
         <CardHeader>
           <CardTitle className="text-lg md:text-xl">肌・髪コンディションの推移</CardTitle>
-          <CardDescription className="text-xs md:text-sm">日別スコア（1〜5）</CardDescription>
+          <CardDescription className="text-xs md:text-sm">日別スコア（1〜10）</CardDescription>
         </CardHeader>
         <CardContent>
           <p className="text-sm text-muted-foreground py-8 text-center">データがありません</p>
@@ -42,9 +42,9 @@ export function ConditionTrend({ data, daysInMonth }: ConditionTrendProps) {
   const getX = (day: number) =>
     paddingLeft + ((day - 1) / Math.max(daysInMonth - 1, 1)) * innerWidth
 
-  // Y座標計算（1〜5）
+  // Y座標計算（1〜10）
   const getY = (score: number) =>
-    paddingTop + innerHeight - ((score - 1) / 4) * innerHeight
+    paddingTop + innerHeight - ((score - 1) / 9) * innerHeight
 
   // 肌スコアのパス
   const faceData = logsWithScores.filter((d) => d.face_condition_score !== null)
@@ -77,7 +77,7 @@ export function ConditionTrend({ data, daysInMonth }: ConditionTrendProps) {
       : null
 
   // Y軸のラベル
-  const yLabels = [1, 2, 3, 4, 5]
+  const yLabels = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
   // X軸のラベル（5日おき）
   const xLabels: number[] = []
@@ -93,7 +93,7 @@ export function ConditionTrend({ data, daysInMonth }: ConditionTrendProps) {
       <CardHeader>
         <CardTitle className="text-lg md:text-xl">肌・髪コンディションの推移</CardTitle>
         <CardDescription className="text-xs md:text-sm">
-          日別スコア（1〜5）
+          日別スコア（1〜10）
           {avgFace !== null && (
             <> — 肌平均: <span className="font-semibold text-pink-500">{avgFace}</span></>
           )}

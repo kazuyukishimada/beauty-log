@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { getDailyLogsByMonth } from '@/app/actions/daily-log'
 import { getUserCheckItems } from '@/app/actions/check-items'
 import { getBeautyExpensesByMonth } from '@/app/actions/beauty-expense'
+import { getUserAllergens } from '@/app/actions/allergen'
 import HomeClient from './home-client'
 
 export default async function HomePage() {
@@ -16,14 +17,15 @@ export default async function HomePage() {
     redirect('/login')
   }
 
-  // 今月のログ日付・チェック項目・美容代を取得
+  // 今月のログ日付・チェック項目・美容代・アレルゲン設定を取得
   const now = new Date()
   const year = now.getFullYear()
   const month = now.getMonth() + 1
-  const [initialLogDates, initialUserCheckItems, initialExpenses] = await Promise.all([
+  const [initialLogDates, initialUserCheckItems, initialExpenses, initialUserAllergens] = await Promise.all([
     getDailyLogsByMonth(year, month),
     getUserCheckItems(),
     getBeautyExpensesByMonth(year, month),
+    getUserAllergens(),
   ])
 
   return (
@@ -31,6 +33,7 @@ export default async function HomePage() {
       initialLogDates={initialLogDates}
       initialUserCheckItems={initialUserCheckItems}
       initialExpenses={initialExpenses}
+      initialUserAllergens={initialUserAllergens}
       currentYear={year}
       currentMonth={month}
     />

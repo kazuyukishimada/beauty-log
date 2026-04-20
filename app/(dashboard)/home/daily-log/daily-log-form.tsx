@@ -17,6 +17,12 @@ import { SkinConditionSection } from './skin-condition-section'
 import { LifestyleSection } from './lifestyle-section'
 import { EnvironmentSection } from './environment-section'
 import { MemoSection } from './memo-section'
+import { AllergySection } from './allergy-section'
+
+interface AllergenItem {
+  allergen_id: string
+  name: string
+}
 
 interface DailyLogFormProps {
   selectedDate: Date | null
@@ -36,7 +42,9 @@ interface DailyLogFormProps {
     weather: string | null
     temperature: number | null
     humidity: number | null
+    allergy_checks: string[]
   } | null
+  userAllergens: AllergenItem[]
   onClose: () => void
   onSave?: () => void
 }
@@ -44,6 +52,7 @@ interface DailyLogFormProps {
 export default function DailyLogForm({
   selectedDate,
   initialData,
+  userAllergens,
   onClose,
   onSave,
 }: DailyLogFormProps) {
@@ -92,6 +101,11 @@ export default function DailyLogForm({
   // メモ
   const [memo, setMemo] = useState(initialData?.memo || '')
 
+  // アレルギーチェック
+  const [checkedAllergenIds, setCheckedAllergenIds] = useState<string[]>(
+    initialData?.allergy_checks || []
+  )
+
   const [state, formAction] = useActionState(
     async (prevState: { error?: string; success?: boolean } | null, formData: FormData) => {
       return await saveDailyLog(formData)
@@ -117,6 +131,7 @@ export default function DailyLogForm({
       setWeather(initialData.weather || '')
       setTemperature(initialData.temperature?.toString() || '')
       setHumidity(initialData.humidity?.toString() || '')
+      setCheckedAllergenIds(initialData.allergy_checks || [])
     } else {
       setFaceConditionScore('')
       setHairConditionScore('')
@@ -133,6 +148,7 @@ export default function DailyLogForm({
       setWeather('')
       setTemperature('')
       setHumidity('')
+      setCheckedAllergenIds([])
     }
   }, [initialData])
 
@@ -178,6 +194,9 @@ export default function DailyLogForm({
     if (weather) formData.set('weather', weather)
     if (temperature) formData.set('temperature', temperature)
     if (humidity) formData.set('humidity', humidity)
+    checkedAllergenIds.forEach((id) => {
+      formData.append('allergyChecks', id)
+    })
 
     await formAction(formData)
   }
@@ -252,6 +271,18 @@ export default function DailyLogForm({
             setDietMemo={setDietMemo}
             menstrualDay={menstrualDay}
             setMenstrualDay={setMenstrualDay}
+          />
+
+          <AllergySection
+            userAllergens={userAllergens}
+            checkedAllergenIds={checkedAllergenIds}
+            onAllergenToggle={(allergenId) => {
+              setCheckedAllergenIds((prev) =>
+                prev.includes(allergenId)
+                  ? prev.filter((id) => id !== allergenId)
+                  : [...prev, allergenId]
+              )
+            }}
           />
 
           <EnvironmentSection

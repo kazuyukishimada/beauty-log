@@ -5,8 +5,9 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { GripVertical, Save, Sparkles, Scissors, Droplets, Moon, Utensils, Heart, Cloud } from 'lucide-react'
+import { GripVertical, Save, Sparkles, Scissors, Droplets, Moon, Utensils, Heart, Cloud, AlertTriangle } from 'lucide-react'
 import { getUserCheckItems, saveUserCheckItems } from '@/app/actions/check-items'
+import { getUserAllergens, saveUserAllergens } from '@/app/actions/allergen'
 import {
   DndContext,
   closestCenter,
@@ -40,9 +41,25 @@ interface UserCheckItem {
   sort_order: number
 }
 
+interface AllergenMaster {
+  id: string
+  name: string
+  category: 'specific_8' | 'recommended_20' | 'pollen'
+  sort_order: number
+}
+
+interface UserAllergenItem {
+  id: string
+  allergen_id: string
+  name: string
+  category: 'specific_8' | 'recommended_20' | 'pollen'
+}
+
 interface SettingsClientProps {
   initialMasters: CheckItemMaster[]
   initialUserItems: UserCheckItem[]
+  initialAllergenMasters: AllergenMaster[]
+  initialUserAllergens: UserAllergenItem[]
 }
 
 // ドラッグ可能なアイテムコンポーネント
@@ -85,12 +102,20 @@ function SortableItem({ item, index }: { item: UserCheckItem; index: number }) {
   )
 }
 
-export default function SettingsClient({ initialMasters, initialUserItems }: SettingsClientProps) {
+export default function SettingsClient({ initialMasters, initialUserItems, initialAllergenMasters, initialUserAllergens }: SettingsClientProps) {
   const [category, setCategory] = useState<'morning' | 'night'>('morning')
   const [masters] = useState<CheckItemMaster[]>(initialMasters)
   const [userItems, setUserItems] = useState<UserCheckItem[]>(initialUserItems)
   const [isSaving, setIsSaving] = useState(false)
   const [saveMessage, setSaveMessage] = useState<string | null>(null)
+
+  // アレルギー設定
+  const [allergenMasters] = useState<AllergenMaster[]>(initialAllergenMasters)
+  const [selectedAllergenIds, setSelectedAllergenIds] = useState<Set<string>>(
+    new Set(initialUserAllergens.map((ua) => ua.allergen_id))
+  )
+  const [isAllergySaving, setIsAllergySaving] = useState(false)
+  const [allergySaveMessage, setAllergySaveMessage] = useState<string | null>(null)
 
   // ドラッグ&ドロップのセンサー設定
   const sensors = useSensors(
@@ -212,6 +237,47 @@ export default function SettingsClient({ initialMasters, initialUserItems }: Set
     }, 3000)
   }
 
+  // アレルギーチェックボックスの変更
+  const handleAllergenToggle = (allergenId: string, checked: boolean) => {
+    setSelectedAllergenIds((prev) => {
+      const next = new Set(prev)
+      if (checked) {
+        next.add(allergenId)
+      } else {
+        next.delete(allergenId)
+      }
+      return next
+    })
+  }
+
+  // アレルギー設定保存
+  const handleAllergySave = async () => {
+    setIsAllergySaving(true)
+    setAllergySaveMessage(null)
+
+    const result = await saveUserAllergens(Array.from(selectedAllergenIds))
+
+    if (result.error) {
+      setAllergySaveMessage(`エラー: ${result.error}`)
+    } else {
+      setAllergySaveMessage('保存しました')
+      // データを再取得
+      const updatedAllergens = await getUserAllergens()
+      setSelectedAllergenIds(new Set(updatedAllergens.map((ua) => ua.allergen_id)))
+    }
+
+    setIsAllergySaving(false)
+
+    setTimeout(() => {
+      setAllergySaveMessage(null)
+    }, 3000)
+  }
+
+  // アレルゲンマスタをカテゴリ別に分類
+  const specific8 = allergenMasters.filter((a) => a.category === 'specific_8')
+  const recommended20 = allergenMasters.filter((a) => a.category === 'recommended_20')
+  const pollen = allergenMasters.filter((a) => a.category === 'pollen')
+
   return (
     <div className="container mx-auto p-6 space-y-6">
       <Card>
@@ -308,6 +374,107 @@ export default function SettingsClient({ initialMasters, initialUserItems }: Set
         </CardContent>
       </Card>
 
+      {/* アレルギー設定 */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <AlertTriangle className="w-5 h-5 text-amber-500" />
+            アレルギー設定
+          </CardTitle>
+          <CardDescription>
+            あなたのアレルゲンを設定すると、デイリーログで摂取・影響チェックができます
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          {/* 特定原材料8品目 */}
+          <div className="space-y-2">
+            <h3 className="text-sm font-semibold">特定原材料8品目</h3>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              {specific8.map((allergen) => (
+                <div key={allergen.id} className="flex items-center space-x-2">
+                  <Checkbox
+                    id={`allergen-${allergen.id}`}
+                    checked={selectedAllergenIds.has(allergen.id)}
+                    onCheckedChange={(checked) =>
+                      handleAllergenToggle(allergen.id, checked === true)
+                    }
+                  />
+                  <label
+                    htmlFor={`allergen-${allergen.id}`}
+                    className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                  >
+                    {allergen.name}
+                  </label>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* 特定原材料に準ずるもの20品目 */}
+          <div className="space-y-2">
+            <h3 className="text-sm font-semibold">特定原材料に準ずるもの推奨20品目</h3>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              {recommended20.map((allergen) => (
+                <div key={allergen.id} className="flex items-center space-x-2">
+                  <Checkbox
+                    id={`allergen-${allergen.id}`}
+                    checked={selectedAllergenIds.has(allergen.id)}
+                    onCheckedChange={(checked) =>
+                      handleAllergenToggle(allergen.id, checked === true)
+                    }
+                  />
+                  <label
+                    htmlFor={`allergen-${allergen.id}`}
+                    className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                  >
+                    {allergen.name}
+                  </label>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* 花粉 */}
+          <div className="space-y-2">
+            <h3 className="text-sm font-semibold">花粉</h3>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              {pollen.map((allergen) => (
+                <div key={allergen.id} className="flex items-center space-x-2">
+                  <Checkbox
+                    id={`allergen-${allergen.id}`}
+                    checked={selectedAllergenIds.has(allergen.id)}
+                    onCheckedChange={(checked) =>
+                      handleAllergenToggle(allergen.id, checked === true)
+                    }
+                  />
+                  <label
+                    htmlFor={`allergen-${allergen.id}`}
+                    className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                  >
+                    {allergen.name}
+                  </label>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* 保存ボタン */}
+          <div className="flex items-center justify-between pt-4 border-t">
+            <div>
+              {allergySaveMessage && (
+                <p className={`text-sm ${allergySaveMessage.includes('エラー') ? 'text-red-500' : 'text-green-500'}`}>
+                  {allergySaveMessage}
+                </p>
+              )}
+            </div>
+            <Button onClick={handleAllergySave} disabled={isAllergySaving}>
+              <Save className="h-4 w-4 mr-2" />
+              {isAllergySaving ? '保存中...' : '保存'}
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
       {/* デイリーログ記録項目の説明 */}
       <Card>
         <CardHeader>
@@ -323,7 +490,7 @@ export default function SettingsClient({ initialMasters, initialUserItems }: Set
               <div>
                 <h4 className="text-sm font-medium">肌の状態・症状</h4>
                 <p className="text-xs text-muted-foreground">
-                  スコア（1〜5）、症状（乾燥・テカリ・ニキビなど）、コメント
+                  スコア（1〜10）、症状（乾燥・テカリ・ニキビなど）、コメント
                 </p>
               </div>
             </div>
@@ -350,7 +517,7 @@ export default function SettingsClient({ initialMasters, initialUserItems }: Set
               <div>
                 <h4 className="text-sm font-medium">睡眠</h4>
                 <p className="text-xs text-muted-foreground">
-                  睡眠時間と質（1〜5スコア）の記録
+                  睡眠時間と質（1〜10スコア）の記録
                 </p>
               </div>
             </div>
@@ -378,6 +545,15 @@ export default function SettingsClient({ initialMasters, initialUserItems }: Set
                 <h4 className="text-sm font-medium">天気・気温・湿度</h4>
                 <p className="text-xs text-muted-foreground">
                   外部環境データの記録（天気、気温℃、湿度%）
+                </p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3 p-3 rounded-lg bg-muted/50 md:col-span-2">
+              <AlertTriangle className="w-5 h-5 text-amber-500 mt-0.5" />
+              <div>
+                <h4 className="text-sm font-medium">アレルギーチェック</h4>
+                <p className="text-xs text-muted-foreground">
+                  設定したアレルゲンの摂取・影響チェック（食事メモ欄の下に表示）
                 </p>
               </div>
             </div>
