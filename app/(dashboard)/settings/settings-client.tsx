@@ -323,7 +323,7 @@ export default function SettingsClient({ initialMasters, initialUserItems }: Set
               <div>
                 <h4 className="text-sm font-medium">肌の状態・症状</h4>
                 <p className="text-xs text-muted-foreground">
-                  スコア（1〜5）、症状（乾燥・テカリ・ニキビなど）、コメント
+                  スコア（1〜10）、症状（乾燥・テカリ・ニキビなど）、コメント
                 </p>
               </div>
             </div>
@@ -350,7 +350,7 @@ export default function SettingsClient({ initialMasters, initialUserItems }: Set
               <div>
                 <h4 className="text-sm font-medium">睡眠</h4>
                 <p className="text-xs text-muted-foreground">
-                  睡眠時間と質（1〜5スコア）の記録
+                  睡眠時間と質（1〜10スコア）の記録
                 </p>
               </div>
             </div>

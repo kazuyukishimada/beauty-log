@@ -84,7 +84,7 @@ export function LifestyleSection({
               value={sleepQuality}
               onValueChange={(value) => setSleepQuality(value || '')}
             >
-              {[1, 2, 3, 4, 5].map((score) => (
+              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((score) => (
                 <ToggleGroupItem key={score} value={score.toString()} className="text-xs px-2 h-8">
                   {score}
                 </ToggleGroupItem>

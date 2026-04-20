@@ -76,10 +76,10 @@ export function LifestyleTrend({ data, daysInMonth }: LifestyleTrendProps) {
     })
     .join(' ')
 
-  // 睡眠の質データ（1-5スケール）
+  // 睡眠の質データ（1-10スケール）
   const sleepQualityData = data.filter((d) => d.sleep_quality !== null)
   const getSleepQualityY = (score: number) =>
-    paddingTop + innerHeight - ((score - 1) / 4) * innerHeight
+    paddingTop + innerHeight - ((score - 1) / 9) * innerHeight
 
   const sleepQualityLinePath = sleepQualityData
     .map((d, i) => {
@@ -126,7 +126,7 @@ export function LifestyleTrend({ data, daysInMonth }: LifestyleTrendProps) {
   const sleepYLabels = [0, 3, 6, 9, 12]
 
   // 睡眠の質のY軸ラベル
-  const qualityYLabels = [1, 2, 3, 4, 5]
+  const qualityYLabels = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
   return (
     <Card>
@@ -320,7 +320,7 @@ export function LifestyleTrend({ data, daysInMonth }: LifestyleTrendProps) {
           <div>
             <h4 className="text-sm font-medium mb-2 flex items-center gap-1.5">
               <div className="w-3 h-3 rounded-full bg-violet-500" />
-              睡眠の質（1〜5）
+              睡眠の質（1〜10）
               {avgSleepQuality !== null && (
                 <span className="text-xs font-normal text-muted-foreground">
                   — 平均: <span className="font-semibold text-violet-500">{avgSleepQuality}</span>

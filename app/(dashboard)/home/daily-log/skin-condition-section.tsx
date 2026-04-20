@@ -48,8 +48,8 @@ export function SkinConditionSection({
           value={faceConditionScore}
           onValueChange={(value) => setFaceConditionScore(value || '')}
         >
-          {[1, 2, 3, 4, 5].map((score) => (
-            <ToggleGroupItem key={score} value={score.toString()}>
+          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((score) => (
+            <ToggleGroupItem key={score} value={score.toString()} className="text-xs px-2 h-8">
               {score}
             </ToggleGroupItem>
           ))}
@@ -108,8 +108,8 @@ export function SkinConditionSection({
           value={hairConditionScore}
           onValueChange={(value) => setHairConditionScore(value || '')}
         >
-          {[1, 2, 3, 4, 5].map((score) => (
-            <ToggleGroupItem key={score} value={score.toString()}>
+          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((score) => (
+            <ToggleGroupItem key={score} value={score.toString()} className="text-xs px-2 h-8">
               {score}
             </ToggleGroupItem>
           ))}
