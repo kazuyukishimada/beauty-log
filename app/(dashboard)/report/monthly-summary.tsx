@@ -50,75 +50,75 @@ export function MonthlySummary({ data }: MonthlySummaryProps) {
       </CardHeader>
       <CardContent>
         {/* メインスタッツ */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-6">
           {/* 肌平均スコア */}
-          <div className="flex flex-col items-center gap-1 p-3 rounded-lg bg-muted/50">
+          <div className="flex flex-col items-center gap-1 p-2 md:p-3 rounded-lg bg-muted/50 min-w-0">
             <Sparkles className="w-5 h-5 text-pink-500" />
             <span className="text-xs text-muted-foreground">肌スコア平均</span>
-            <span className={`text-2xl font-bold ${data.avgFaceScore !== null ? getScoreColor(data.avgFaceScore) : ''}`}>
+            <span className={`text-lg sm:text-2xl font-bold ${data.avgFaceScore !== null ? getScoreColor(data.avgFaceScore) : ''}`}>
               {data.avgFaceScore !== null ? data.avgFaceScore : '-'}
             </span>
           </div>
 
           {/* 髪平均スコア */}
-          <div className="flex flex-col items-center gap-1 p-3 rounded-lg bg-muted/50">
+          <div className="flex flex-col items-center gap-1 p-2 md:p-3 rounded-lg bg-muted/50 min-w-0">
             <Scissors className="w-5 h-5 text-sky-500" />
             <span className="text-xs text-muted-foreground">髪スコア平均</span>
-            <span className={`text-2xl font-bold ${data.avgHairScore !== null ? getScoreColor(data.avgHairScore) : ''}`}>
+            <span className={`text-lg sm:text-2xl font-bold ${data.avgHairScore !== null ? getScoreColor(data.avgHairScore) : ''}`}>
               {data.avgHairScore !== null ? data.avgHairScore : '-'}
             </span>
           </div>
 
           {/* 達成率平均 */}
-          <div className="flex flex-col items-center gap-1 p-3 rounded-lg bg-muted/50">
+          <div className="flex flex-col items-center gap-1 p-2 md:p-3 rounded-lg bg-muted/50 min-w-0">
             <CheckCircle className="w-5 h-5 text-green-500" />
             <span className="text-xs text-muted-foreground">達成率平均</span>
-            <span className={`text-2xl font-bold ${data.avgCompletionRate !== null ? getCompletionColor(data.avgCompletionRate) : ''}`}>
+            <span className={`text-lg sm:text-2xl font-bold ${data.avgCompletionRate !== null ? getCompletionColor(data.avgCompletionRate) : ''}`}>
               {data.avgCompletionRate !== null ? `${data.avgCompletionRate}%` : '-'}
             </span>
           </div>
 
           {/* 合計支出 */}
-          <div className="flex flex-col items-center gap-1 p-3 rounded-lg bg-muted/50">
+          <div className="flex flex-col items-center gap-1 p-2 md:p-3 rounded-lg bg-muted/50 min-w-0">
             <Wallet className="w-5 h-5 text-orange-500" />
             <span className="text-xs text-muted-foreground">合計支出</span>
-            <span className="text-2xl font-bold">
+            <span className="text-lg sm:text-2xl font-bold truncate max-w-full">
               {data.totalExpense > 0 ? `¥${data.totalExpense.toLocaleString()}` : '-'}
             </span>
           </div>
 
           {/* 水分摂取量 */}
-          <div className="flex flex-col items-center gap-1 p-3 rounded-lg bg-muted/50">
+          <div className="flex flex-col items-center gap-1 p-2 md:p-3 rounded-lg bg-muted/50 min-w-0">
             <Droplets className="w-5 h-5 text-blue-500" />
             <span className="text-xs text-muted-foreground">水分摂取平均</span>
-            <span className="text-2xl font-bold">
+            <span className="text-lg sm:text-2xl font-bold truncate max-w-full">
               {data.avgWaterIntake !== null ? `${data.avgWaterIntake}ml` : '-'}
             </span>
           </div>
 
           {/* 睡眠時間 */}
-          <div className="flex flex-col items-center gap-1 p-3 rounded-lg bg-muted/50">
+          <div className="flex flex-col items-center gap-1 p-2 md:p-3 rounded-lg bg-muted/50 min-w-0">
             <Moon className="w-5 h-5 text-indigo-500" />
             <span className="text-xs text-muted-foreground">睡眠時間平均</span>
-            <span className="text-2xl font-bold">
+            <span className="text-lg sm:text-2xl font-bold">
               {data.avgSleepHours !== null ? `${data.avgSleepHours}h` : '-'}
             </span>
           </div>
 
           {/* 睡眠の質 */}
-          <div className="flex flex-col items-center gap-1 p-3 rounded-lg bg-muted/50">
+          <div className="flex flex-col items-center gap-1 p-2 md:p-3 rounded-lg bg-muted/50 min-w-0">
             <Moon className="w-5 h-5 text-violet-500" />
             <span className="text-xs text-muted-foreground">睡眠の質平均</span>
-            <span className={`text-2xl font-bold ${data.avgSleepQuality !== null ? getScoreColor(data.avgSleepQuality) : ''}`}>
+            <span className={`text-lg sm:text-2xl font-bold ${data.avgSleepQuality !== null ? getScoreColor(data.avgSleepQuality) : ''}`}>
               {data.avgSleepQuality !== null ? data.avgSleepQuality : '-'}
             </span>
           </div>
 
           {/* 記録日数 */}
-          <div className="flex flex-col items-center gap-1 p-3 rounded-lg bg-muted/50">
+          <div className="flex flex-col items-center gap-1 p-2 md:p-3 rounded-lg bg-muted/50 min-w-0">
             <CalendarDays className="w-5 h-5 text-purple-500" />
             <span className="text-xs text-muted-foreground">記録日数</span>
-            <span className="text-2xl font-bold">{data.loggedDays}日</span>
+            <span className="text-lg sm:text-2xl font-bold">{data.loggedDays}日</span>
           </div>
         </div>
 
