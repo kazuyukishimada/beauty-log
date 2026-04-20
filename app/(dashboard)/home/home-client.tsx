@@ -13,6 +13,11 @@ interface BeautyExpense {
   memo: string | null
 }
 
+interface AllergenItem {
+  allergen_id: string
+  name: string
+}
+
 interface HomeClientProps {
   initialLogDates?: string[]
   initialUserCheckItems?: {
@@ -23,6 +28,7 @@ interface HomeClientProps {
     sort_order: number
   }[]
   initialExpenses?: BeautyExpense[]
+  initialUserAllergens?: AllergenItem[]
   currentYear?: number
   currentMonth?: number
 }
@@ -31,6 +37,7 @@ export default function HomeClient({
   initialLogDates = [],
   initialUserCheckItems = [],
   initialExpenses = [],
+  initialUserAllergens = [],
   currentYear,
   currentMonth,
 }: HomeClientProps) {
@@ -58,6 +65,7 @@ export default function HomeClient({
         initialLogDates={initialLogDates}
         initialExpenses={initialExpenses}
         currentMonth={month}
+        userAllergens={initialUserAllergens}
       />
     </div>
   )

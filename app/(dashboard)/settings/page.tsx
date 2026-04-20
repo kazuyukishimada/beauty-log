@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { getCheckItemMasters, getUserCheckItems } from '@/app/actions/check-items'
+import { getAllergenMasters, getUserAllergens } from '@/app/actions/allergen'
 import SettingsClient from './settings-client'
 
 export default async function SettingsPage() {
@@ -15,10 +16,19 @@ export default async function SettingsPage() {
   }
 
   // マスタ項目とユーザー選択項目を取得
-  const [masters, userItems] = await Promise.all([
+  const [masters, userItems, allergenMasters, userAllergens] = await Promise.all([
     getCheckItemMasters(),
     getUserCheckItems(),
+    getAllergenMasters(),
+    getUserAllergens(),
   ])
 
-  return <SettingsClient initialMasters={masters} initialUserItems={userItems} />
+  return (
+    <SettingsClient
+      initialMasters={masters}
+      initialUserItems={userItems}
+      initialAllergenMasters={allergenMasters}
+      initialUserAllergens={userAllergens}
+    />
+  )
 }

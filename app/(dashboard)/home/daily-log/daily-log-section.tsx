@@ -16,10 +16,16 @@ interface BeautyExpense {
   memo: string | null
 }
 
+interface AllergenItem {
+  allergen_id: string
+  name: string
+}
+
 interface DailyLogSectionProps {
   initialLogDates?: string[]
   initialExpenses?: BeautyExpense[]
   currentMonth?: number
+  userAllergens?: AllergenItem[]
 }
 
 function getCacheKey(date: Date): string {
@@ -30,6 +36,7 @@ export function DailyLogSection({
   initialLogDates = [],
   initialExpenses = [],
   currentMonth: initialMonthNum,
+  userAllergens = [],
 }: DailyLogSectionProps) {
   const [selectedDate, setSelectedDate] = useState<Date | null>(null)
   const [logDates, setLogDates] = useState<string[]>(initialLogDates)
@@ -49,6 +56,7 @@ export function DailyLogSection({
     weather: string | null
     temperature: number | null
     humidity: number | null
+    allergy_checks: string[]
   } | null>(null)
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [currentMonth, setCurrentMonth] = useState(new Date())
@@ -112,6 +120,7 @@ export function DailyLogSection({
         weather: logData.weather ?? null,
         temperature: logData.temperature ?? null,
         humidity: logData.humidity ?? null,
+        allergy_checks: logData.allergy_checks || [],
       })
     } else {
       setSelectedLogData(null)
@@ -208,6 +217,7 @@ export function DailyLogSection({
             <DailyLogForm
               selectedDate={selectedDate}
               initialData={selectedLogData}
+              userAllergens={userAllergens}
               onClose={handleFormClose}
               onSave={handleFormSave}
             />
