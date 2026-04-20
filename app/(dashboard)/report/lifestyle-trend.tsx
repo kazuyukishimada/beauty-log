@@ -136,7 +136,7 @@ export function LifestyleTrend({ data, daysInMonth }: LifestyleTrendProps) {
           水分摂取量・睡眠時間・睡眠の質の日別推移
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-6">
+      <CardContent className="space-y-6 overflow-hidden">
         {/* 水分摂取量 */}
         {waterData.length > 0 && (
           <div>
@@ -152,7 +152,7 @@ export function LifestyleTrend({ data, daysInMonth }: LifestyleTrendProps) {
             <div className="w-full overflow-x-auto">
               <svg
                 viewBox={`0 0 ${chartWidth} ${chartHeight}`}
-                className="w-full min-w-[400px]"
+                className="w-full min-w-[300px]"
                 preserveAspectRatio="xMidYMid meet"
               >
                 {waterYLabels.map((label) => (
@@ -241,7 +241,7 @@ export function LifestyleTrend({ data, daysInMonth }: LifestyleTrendProps) {
             <div className="w-full overflow-x-auto">
               <svg
                 viewBox={`0 0 ${chartWidth} ${chartHeight}`}
-                className="w-full min-w-[400px]"
+                className="w-full min-w-[300px]"
                 preserveAspectRatio="xMidYMid meet"
               >
                 {sleepYLabels.map((label) => (
@@ -330,7 +330,7 @@ export function LifestyleTrend({ data, daysInMonth }: LifestyleTrendProps) {
             <div className="w-full overflow-x-auto">
               <svg
                 viewBox={`0 0 ${chartWidth} ${chartHeight}`}
-                className="w-full min-w-[400px]"
+                className="w-full min-w-[300px]"
                 preserveAspectRatio="xMidYMid meet"
               >
                 {qualityYLabels.map((label) => (

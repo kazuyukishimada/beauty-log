@@ -102,11 +102,11 @@ export function ConditionTrend({ data, daysInMonth }: ConditionTrendProps) {
           )}
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="overflow-hidden">
         <div className="w-full overflow-x-auto">
           <svg
             viewBox={`0 0 ${chartWidth} ${chartHeight}`}
-            className="w-full min-w-[400px]"
+            className="w-full min-w-[300px]"
             preserveAspectRatio="xMidYMid meet"
           >
             {/* グリッド線 */}

@@ -105,7 +105,7 @@ export default function ReportClient({
   }, [year, month, isCurrentMonth, loadData, initialCompletionRates, initialDailyLogs, initialExpenseSummary, initialGrandTotal, initialMonthlySummary])
 
   return (
-    <div className="container mx-auto p-4 md:p-6 space-y-4 md:space-y-6">
+    <div className="container mx-auto p-4 md:p-6 space-y-4 md:space-y-6 overflow-x-hidden">
       {/* 月ナビゲーション */}
       <div className="flex items-center justify-center gap-4">
         <button

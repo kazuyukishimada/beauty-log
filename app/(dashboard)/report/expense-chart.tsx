@@ -82,11 +82,11 @@ export function ExpenseChart({ summary, grandTotal }: ExpenseChartProps) {
           合計: <span className="font-semibold text-foreground">¥{grandTotal.toLocaleString()}</span>
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="overflow-hidden">
         <div className="flex flex-col md:flex-row gap-6 items-center md:items-start">
           {/* 円グラフ */}
           <div className="flex-shrink-0">
-            <svg width={pieSize} height={pieSize} viewBox={`0 0 ${pieSize} ${pieSize}`}>
+            <svg width={pieSize} height={pieSize} viewBox={`0 0 ${pieSize} ${pieSize}`} className="max-w-full h-auto">
               {segments.map((seg) => (
                 <path
                   key={seg.category}
