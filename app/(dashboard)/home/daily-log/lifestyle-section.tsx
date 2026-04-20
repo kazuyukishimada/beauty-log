@@ -61,7 +61,7 @@ export function LifestyleSection({
           <Moon className="w-4 h-4 text-indigo-500" />
           睡眠
         </Label>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="space-y-3">
           <div>
             <Label htmlFor="sleepHours" className="text-xs text-muted-foreground">
               睡眠時間（時間）
@@ -83,6 +83,7 @@ export function LifestyleSection({
               type="single"
               value={sleepQuality}
               onValueChange={(value) => setSleepQuality(value || '')}
+              className="flex-wrap justify-start"
             >
               {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((score) => (
                 <ToggleGroupItem key={score} value={score.toString()} className="text-xs px-2 h-8">
