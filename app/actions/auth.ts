@@ -4,7 +4,7 @@ import { loginUser, signupUser, logoutUser } from '@/lib/repositories/auth'
 import { redirect } from 'next/navigation'
 
 export async function login(
-  prevState: { error: string } | null,
+  prevState: { error: string | undefined } | null,
   formData: FormData
 ) {
   const email = formData.get('email') as string
@@ -24,7 +24,7 @@ export async function login(
 }
 
 export async function signup(
-  prevState: { error: string } | null,
+  prevState: { error: string | undefined } | null,
   formData: FormData
 ) {
   const email = formData.get('email') as string
