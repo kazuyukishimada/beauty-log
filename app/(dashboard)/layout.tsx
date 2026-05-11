@@ -17,5 +17,9 @@ export default async function DashboardLayout({
     redirect('/login')
   }
 
-  return <DashboardLayoutClient>{children}</DashboardLayoutClient>
+  return (
+    <DashboardLayoutClient userEmail={user.email ?? null}>
+      {children}
+    </DashboardLayoutClient>
+  )
 }
