@@ -7,14 +7,16 @@ import Sidebar from '@/components/sidebar'
 
 export default function DashboardLayoutClient({
   children,
+  userEmail,
 }: {
   children: React.ReactNode
+  userEmail: string | null
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
   return (
     <div className="flex h-screen overflow-hidden">
-      <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+      <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} userEmail={userEmail} />
 
       {/* メインコンテンツ */}
       <div className="flex flex-1 flex-col md:ml-64">
