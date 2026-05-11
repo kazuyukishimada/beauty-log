@@ -51,11 +51,22 @@ export default function OnboardingModal() {
   const [currentStep, setCurrentStep] = useState(0)
 
   useEffect(() => {
+    if (typeof window === 'undefined') return
     const done = localStorage.getItem(ONBOARDING_KEY)
     if (!done) {
       setOpen(true)
     }
   }, [])
+
+  useEffect(() => {
+    if (!open) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') handleComplete()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open])
 
   const handleComplete = () => {
     localStorage.setItem(ONBOARDING_KEY, 'true')
@@ -78,7 +89,12 @@ export default function OnboardingModal() {
       />
 
       {/* モーダル */}
-      <div className="relative z-10 w-full max-w-md bg-background rounded-2xl shadow-2xl overflow-hidden">
+      <div
+        className="relative z-10 w-full max-w-md bg-background rounded-2xl shadow-2xl overflow-hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="onboarding-title"
+      >
         {/* 閉じるボタン */}
         <button
           onClick={handleComplete}
@@ -98,7 +114,7 @@ export default function OnboardingModal() {
               {step.stepLabel}
             </span>
           )}
-          <h2 className="text-xl font-bold text-white text-center leading-snug">
+          <h2 id="onboarding-title" className="text-xl font-bold text-white text-center leading-snug">
             {step.title}
           </h2>
         </div>
@@ -131,6 +147,7 @@ export default function OnboardingModal() {
                   i === currentStep ? 'w-6 bg-primary' : 'w-2 bg-muted-foreground/30'
                 }`}
                 aria-label={`ステップ ${i + 1}`}
+                aria-current={i === currentStep ? 'step' : undefined}
               />
             ))}
           </div>
