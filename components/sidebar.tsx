@@ -2,17 +2,21 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Home, Settings, X, LineChart, Scissors, Wallet } from 'lucide-react'
+import { Home, Settings, X, LineChart, Scissors, Wallet, LogOut, User } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
+import { useTransition } from 'react'
+import { logout } from '@/app/actions/auth'
 
 interface SidebarProps {
   isOpen: boolean
   onClose: () => void
+  userEmail: string | null
 }
 
-export default function Sidebar({ isOpen, onClose }: SidebarProps) {
+export default function Sidebar({ isOpen, onClose, userEmail }: SidebarProps) {
   const pathname = usePathname()
+  const [isPending, startTransition] = useTransition()
 
   const navItems = [
     {
@@ -41,6 +45,12 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
       icon: Settings,
     },
   ]
+
+  const handleLogout = () => {
+    startTransition(async () => {
+      await logout()
+    })
+  }
 
   return (
     <>
@@ -104,6 +114,27 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
               )
             })}
           </nav>
+
+          {/* フッター：ユーザー情報・ログアウト */}
+          <div className="border-t border-sidebar-border p-4 space-y-3">
+            {userEmail && (
+              <div className="flex items-center gap-2 px-3 py-1">
+                <User className="h-4 w-4 text-sidebar-foreground/60 shrink-0" />
+                <span className="text-xs text-sidebar-foreground/60 truncate">{userEmail}</span>
+              </div>
+            )}
+            <Button
+              variant="ghost"
+              className="w-full justify-start gap-3 px-3 text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground"
+              onClick={handleLogout}
+              disabled={isPending}
+            >
+              <LogOut className="h-5 w-5" />
+              <span className="text-sm font-medium">
+                {isPending ? 'ログアウト中...' : 'ログアウト'}
+              </span>
+            </Button>
+          </div>
         </div>
       </aside>
     </>

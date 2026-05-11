@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { ChecklistSection } from './checklist/checklist-section'
 import { CompletionRateCard } from './completion/completion-rate-card'
 import { DailyLogSection } from './daily-log/daily-log-section'
+import OnboardingModal from '@/components/onboarding-modal'
 
 interface BeautyExpense {
   id: string
@@ -53,6 +54,7 @@ export default function HomeClient({
 
   return (
     <div className="container mx-auto p-4 md:p-6 space-y-4 md:space-y-6">
+      <OnboardingModal />
       <div className="flex flex-col md:flex-row gap-4 w-full">
         <ChecklistSection
           initialUserCheckItems={initialUserCheckItems}
