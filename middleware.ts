@@ -2,7 +2,16 @@ import { type NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/middleware'
 
 // 保護されたルート（認証必須）
-const protectedRoutes = ['/home', '/settings']
+// (dashboard) ルートグループ配下のページはすべて認証必須にする。
+// ※ ルートグループ名 (dashboard) は URL には現れないため、実パスを列挙する。
+const protectedRoutes = [
+  '/home',
+  '/settings',
+  '/cosmetics',
+  '/report',
+  '/beauty-treatments',
+  '/beauty-expenses',
+]
 
 // 公開ルート（認証済みの場合は/homeにリダイレクト）
 const publicRoutes = ['/login', '/signup']

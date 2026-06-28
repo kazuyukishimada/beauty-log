@@ -1,11 +1,19 @@
 'use server'
 
 import { getCurrentUser } from '@/lib/repositories/auth'
+import { getCurrentHistoryCutoff } from '@/lib/repositories/entitlement'
 import {
   saveDailyLog as apiSaveDailyLog,
   getDailyLog as apiGetDailyLog,
   getDailyLogsByMonth as apiGetDailyLogsByMonth,
 } from '@/lib/repositories/daily-log'
+
+/** 無料プランの閲覧期間外（cutoff より前）かどうか。月末日で判定する。 */
+function isMonthBeforeCutoff(cutoff: string | null, year: number, month: number): boolean {
+  if (!cutoff) return false
+  const monthEnd = `${year}-${String(month).padStart(2, '0')}-31`
+  return monthEnd < cutoff
+}
 
 export async function saveDailyLog(formData: FormData) {
   const user = await getCurrentUser()
@@ -47,7 +55,7 @@ export async function saveDailyLog(formData: FormData) {
   const humidity = formData.get('humidity')
     ? parseInt(formData.get('humidity') as string)
     : null
-  const allergyChecks = formData.getAll('allergyChecks') as string[]
+  const allergyChecks = formData.getAll('allergyCheckIds') as string[]
 
   if (!logDate) {
     return { error: '日付が必要です' }
@@ -77,7 +85,7 @@ export async function saveDailyLog(formData: FormData) {
     weather: weather || null,
     temperature: temperature,
     humidity: humidity,
-    allergy_checks: allergyChecks,
+    allergy_check_ids: allergyChecks,
   })
 }
 
@@ -87,12 +95,24 @@ export async function getDailyLog(logDate: string) {
     return null
   }
 
+  // 無料プランは直近3ヶ月のみ閲覧可（サーバー側で強制）
+  const cutoff = await getCurrentHistoryCutoff()
+  if (cutoff && logDate < cutoff) {
+    return null
+  }
+
   return apiGetDailyLog(user.id, logDate)
 }
 
 export async function getDailyLogsByMonth(year: number, month: number) {
   const user = await getCurrentUser()
   if (!user) {
+    return []
+  }
+
+  // 無料プランは直近3ヶ月のみ閲覧可（サーバー側で強制）
+  const cutoff = await getCurrentHistoryCutoff()
+  if (isMonthBeforeCutoff(cutoff, year, month)) {
     return []
   }
 

@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useActionState } from 'react'
 import { format } from 'date-fns'
 import { ja } from 'date-fns/locale'
+import { X } from 'lucide-react'
 import { saveDailyLog } from '@/app/actions/daily-log'
 import { Button } from '@/components/ui/button'
 import {
@@ -13,19 +14,29 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { Accordion, AccordionItem } from '@/components/ui/accordion'
 import { SkinConditionSection } from './skin-condition-section'
 import { LifestyleSection } from './lifestyle-section'
 import { EnvironmentSection } from './environment-section'
 import { MemoSection } from './memo-section'
 import { AllergySection } from './allergy-section'
+import { UsedProductsSection } from './used-products-section'
+import { saveDailyLogProductsByDate, getDailyLogProductsByDate } from '@/app/actions/cosmetic-product'
+import type { CosmeticProduct, UsedFor } from '@/types/cosmetic-product'
 
 interface AllergenItem {
   allergen_id: string
   name: string
 }
 
+interface UsedProductItem {
+  productId: string
+  usedFor: UsedFor
+}
+
 interface DailyLogFormProps {
   selectedDate: Date | null
+  activeProducts?: CosmeticProduct[]
   initialData?: {
     face_condition_score: number | null
     hair_condition_score: number | null
@@ -51,11 +62,13 @@ interface DailyLogFormProps {
 
 export default function DailyLogForm({
   selectedDate,
+  activeProducts = [],
   initialData,
   userAllergens,
   onClose,
   onSave,
 }: DailyLogFormProps) {
+  const [selectedUsedProducts, setSelectedUsedProducts] = useState<UsedProductItem[]>([])
   // 肌・髪の状態
   const [faceConditionScore, setFaceConditionScore] = useState<string>(
     initialData?.face_condition_score?.toString() || ''
@@ -113,6 +126,17 @@ export default function DailyLogForm({
     null
   )
 
+  // 日付変更時に製品紐づけをロード
+  useEffect(() => {
+    if (!selectedDate) return
+    const logDate = format(selectedDate, 'yyyy-MM-dd')
+    getDailyLogProductsByDate(logDate).then((items) => {
+      setSelectedUsedProducts(
+        items.map((item) => ({ productId: item.product_id, usedFor: item.used_for }))
+      )
+    })
+  }, [selectedDate])
+
   // initialDataが変更されたときに状態を同期
   useEffect(() => {
     if (initialData) {
@@ -162,6 +186,15 @@ export default function DailyLogForm({
     )
   }
 
+  const handleUsedProductToggle = (productId: string, usedFor: UsedFor) => {
+    setSelectedUsedProducts((prev) => {
+      const exists = prev.some((p) => p.productId === productId && p.usedFor === usedFor)
+      return exists
+        ? prev.filter((p) => !(p.productId === productId && p.usedFor === usedFor))
+        : [...prev, { productId, usedFor }]
+    })
+  }
+
   // 保存ボタン押下処理
   const handleSubmit = async (formData: FormData) => {
     if (!selectedDate) return
@@ -195,7 +228,7 @@ export default function DailyLogForm({
     if (temperature) formData.set('temperature', temperature)
     if (humidity) formData.set('humidity', humidity)
     checkedAllergenIds.forEach((id) => {
-      formData.append('allergyChecks', id)
+      formData.append('allergyCheckIds', id)
     })
 
     await formAction(formData)
@@ -209,10 +242,14 @@ export default function DailyLogForm({
   }, [onSave, onClose])
 
   useEffect(() => {
-    if (state && 'success' in state) {
-      onSaveRef.current?.()
-      onCloseRef.current()
+    if (state && 'success' in state && selectedDate) {
+      const logDate = format(selectedDate, 'yyyy-MM-dd')
+      saveDailyLogProductsByDate(logDate, selectedUsedProducts).then(() => {
+        onSaveRef.current?.()
+        onCloseRef.current()
+      })
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state])
 
   if (!selectedDate) return null
@@ -227,13 +264,13 @@ export default function DailyLogForm({
               {format(selectedDate, 'yyyy年M月d日(E)', { locale: ja })}
             </CardDescription>
           </div>
-          <Button variant="ghost" size="icon" onClick={onClose}>
-            ×
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label="閉じる">
+            <X className="h-4 w-4" />
           </Button>
         </div>
       </CardHeader>
       <CardContent>
-        <form action={handleSubmit} className="space-y-10 border-t pt-5">
+        <form action={handleSubmit} className="space-y-4 border-t pt-4">
           {state?.error && (
             <div className="rounded-md bg-destructive/15 p-3 text-sm text-destructive">
               {state.error}
@@ -245,58 +282,94 @@ export default function DailyLogForm({
             </div>
           )}
 
-          <SkinConditionSection
-            faceConditionScore={faceConditionScore}
-            setFaceConditionScore={setFaceConditionScore}
-            hairConditionScore={hairConditionScore}
-            setHairConditionScore={setHairConditionScore}
-            selectedFaceItems={selectedFaceItems}
-            onFaceItemToggle={handleItemToggle(setSelectedFaceItems)}
-            selectedHairItems={selectedHairItems}
-            onHairItemToggle={handleItemToggle(setSelectedHairItems)}
-            selectedSkinConditions={selectedSkinConditions}
-            onSkinConditionToggle={handleItemToggle(setSelectedSkinConditions)}
-            skinComment={skinComment}
-            setSkinComment={setSkinComment}
-          />
+          <Accordion>
+            <AccordionItem title="🧴 肌・髪の状態" defaultOpen>
+              <div className="space-y-6 pt-2">
+                <SkinConditionSection
+                  faceConditionScore={faceConditionScore}
+                  setFaceConditionScore={setFaceConditionScore}
+                  hairConditionScore={hairConditionScore}
+                  setHairConditionScore={setHairConditionScore}
+                  selectedFaceItems={selectedFaceItems}
+                  onFaceItemToggle={handleItemToggle(setSelectedFaceItems)}
+                  selectedHairItems={selectedHairItems}
+                  onHairItemToggle={handleItemToggle(setSelectedHairItems)}
+                  selectedSkinConditions={selectedSkinConditions}
+                  onSkinConditionToggle={handleItemToggle(setSelectedSkinConditions)}
+                  skinComment={skinComment}
+                  setSkinComment={setSkinComment}
+                />
+              </div>
+            </AccordionItem>
 
-          <LifestyleSection
-            waterIntakeMl={waterIntakeMl}
-            setWaterIntakeMl={setWaterIntakeMl}
-            sleepHours={sleepHours}
-            setSleepHours={setSleepHours}
-            sleepQuality={sleepQuality}
-            setSleepQuality={setSleepQuality}
-            dietMemo={dietMemo}
-            setDietMemo={setDietMemo}
-            menstrualDay={menstrualDay}
-            setMenstrualDay={setMenstrualDay}
-          />
+            <AccordionItem title="🌿 ライフスタイル">
+              <div className="space-y-6 pt-2">
+                <LifestyleSection
+                  waterIntakeMl={waterIntakeMl}
+                  setWaterIntakeMl={setWaterIntakeMl}
+                  sleepHours={sleepHours}
+                  setSleepHours={setSleepHours}
+                  sleepQuality={sleepQuality}
+                  setSleepQuality={setSleepQuality}
+                  dietMemo={dietMemo}
+                  setDietMemo={setDietMemo}
+                  menstrualDay={menstrualDay}
+                  setMenstrualDay={setMenstrualDay}
+                />
+              </div>
+            </AccordionItem>
 
-          <AllergySection
-            userAllergens={userAllergens}
-            checkedAllergenIds={checkedAllergenIds}
-            onAllergenToggle={(allergenId) => {
-              setCheckedAllergenIds((prev) =>
-                prev.includes(allergenId)
-                  ? prev.filter((id) => id !== allergenId)
-                  : [...prev, allergenId]
-              )
-            }}
-          />
+            {userAllergens.length > 0 && (
+              <AccordionItem title="⚠️ アレルギーチェック">
+                <div className="pt-2">
+                  <AllergySection
+                    userAllergens={userAllergens}
+                    checkedAllergenIds={checkedAllergenIds}
+                    onAllergenToggle={(allergenId) => {
+                      setCheckedAllergenIds((prev) =>
+                        prev.includes(allergenId)
+                          ? prev.filter((id) => id !== allergenId)
+                          : [...prev, allergenId]
+                      )
+                    }}
+                  />
+                </div>
+              </AccordionItem>
+            )}
 
-          <EnvironmentSection
-            weather={weather}
-            setWeather={setWeather}
-            temperature={temperature}
-            setTemperature={setTemperature}
-            humidity={humidity}
-            setHumidity={setHumidity}
-          />
+            <AccordionItem title="🌤️ 環境（天気・気温・湿度）">
+              <div className="space-y-6 pt-2">
+                <EnvironmentSection
+                  weather={weather}
+                  setWeather={setWeather}
+                  temperature={temperature}
+                  setTemperature={setTemperature}
+                  humidity={humidity}
+                  setHumidity={setHumidity}
+                />
+              </div>
+            </AccordionItem>
 
-          <MemoSection memo={memo} setMemo={setMemo} />
+            {activeProducts.length > 0 && (
+              <AccordionItem title="💄 使用したコスメ">
+                <div className="pt-2">
+                  <UsedProductsSection
+                    activeProducts={activeProducts}
+                    selectedProducts={selectedUsedProducts}
+                    onToggle={handleUsedProductToggle}
+                  />
+                </div>
+              </AccordionItem>
+            )}
 
-          <div className="flex gap-2 pb-8">
+            <AccordionItem title="📝 メモ">
+              <div className="pt-2">
+                <MemoSection memo={memo} setMemo={setMemo} />
+              </div>
+            </AccordionItem>
+          </Accordion>
+
+          <div className="flex gap-2 pb-4 pt-2">
             <Button type="submit" className="flex-1">
               保存
             </Button>

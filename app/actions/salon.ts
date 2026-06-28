@@ -1,6 +1,7 @@
 'use server'
 
 import { getCurrentUser } from '@/lib/repositories/auth'
+import { enforceLimit } from '@/lib/repositories/entitlement'
 import {
   createSalon as apiCreate,
   getSalons as apiGetAll,
@@ -13,6 +14,10 @@ export async function createSalon(formData: FormData) {
   if (!user) {
     return { error: '認証が必要です' }
   }
+
+  // 無料プランの件数上限チェック（サーバー側で強制）
+  const limit = await enforceLimit('salons')
+  if (!limit.ok) return { error: limit.error }
 
   const name = formData.get('name') as string
   const category = formData.get('category') as string

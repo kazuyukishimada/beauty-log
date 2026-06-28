@@ -3,7 +3,8 @@ import type { CheckLogsResult } from '@/types/check-logs'
 import { calculateCompletionRate } from '@/lib/services/checklist-service'
 
 /**
- * チェックログ更新（daily_logsの配列カラムを更新）
+ * チェックログ更新
+ * daily_log_check_items テーブルを全置換する
  */
 export async function updateCheckLogs(
   userId: string,
@@ -14,7 +15,7 @@ export async function updateCheckLogs(
 
   console.log('[updateCheckLogs] start', { logDate, checkedItemIds })
 
-  // 既存のdaily_logsレコードを確認
+  // daily_logs レコードを確認（なければ作成）
   const { data: existingLog } = await supabase
     .from('daily_logs')
     .select('id')
@@ -22,35 +23,57 @@ export async function updateCheckLogs(
     .eq('log_date', logDate)
     .single()
 
-  const dataToSave = {
-    morning_checked_items: checkedItemIds.morning,
-    evening_checked_items: checkedItemIds.evening,
-  }
+  let dailyLogId: string
 
   if (existingLog) {
-    // 既存レコードを更新
-    const { error } = await supabase
-      .from('daily_logs')
-      .update(dataToSave)
-      .eq('id', existingLog.id)
-
-    if (error) {
-      console.error('[updateCheckLogs] updateError', error)
-      return { error: error.message }
-    }
+    dailyLogId = existingLog.id
   } else {
-    // daily_logsレコードがない場合は新規作成（チェックリストだけ保存）
-    const { error } = await supabase
+    const { data: newLog, error: insertError } = await supabase
       .from('daily_logs')
-      .insert({
-        user_id: userId,
-        log_date: logDate,
-        ...dataToSave,
-      })
+      .insert({ user_id: userId, log_date: logDate })
+      .select('id')
+      .single()
+    if (insertError || !newLog) {
+      console.error('[updateCheckLogs] insertError', insertError)
+      return { error: insertError?.message ?? '保存に失敗しました' }
+    }
+    dailyLogId = newLog.id
+  }
 
-    if (error) {
-      console.error('[updateCheckLogs] insertError', error)
-      return { error: error.message }
+  // 既存チェック項目を全削除
+  const { error: deleteError } = await supabase
+    .from('daily_log_check_items')
+    .delete()
+    .eq('daily_log_id', dailyLogId)
+
+  if (deleteError) {
+    console.error('[updateCheckLogs] deleteError', deleteError)
+    return { error: deleteError.message }
+  }
+
+  // 朝・夜をまとめて挿入
+  const rows = [
+    ...checkedItemIds.morning.map((id) => ({
+      daily_log_id: dailyLogId,
+      user_id: userId,
+      check_item_id: id,
+      timing: 'morning' as const,
+    })),
+    ...checkedItemIds.evening.map((id) => ({
+      daily_log_id: dailyLogId,
+      user_id: userId,
+      check_item_id: id,
+      timing: 'evening' as const,
+    })),
+  ]
+
+  if (rows.length > 0) {
+    const { error: insertError } = await supabase
+      .from('daily_log_check_items')
+      .insert(rows)
+    if (insertError) {
+      console.error('[updateCheckLogs] insertError', insertError)
+      return { error: insertError.message }
     }
   }
 
@@ -62,7 +85,8 @@ export async function updateCheckLogs(
 }
 
 /**
- * チェックログ取得（daily_logsの配列カラムから取得）
+ * チェックログ取得
+ * daily_log_check_items テーブルから timing 別に返す
  */
 export async function getCheckLogs(
   userId: string,
@@ -72,22 +96,34 @@ export async function getCheckLogs(
 
   console.log('[getCheckLogs] start', { logDate, userId })
 
-  const { data, error } = await supabase
+  // daily_log_id を取得
+  const { data: logRow, error: logError } = await supabase
     .from('daily_logs')
-    .select('morning_checked_items, evening_checked_items')
+    .select('id')
     .eq('user_id', userId)
     .eq('log_date', logDate)
     .single()
 
-  if (error || !data) {
-    if (error && error.code !== 'PGRST116') {
-      console.error('[getCheckLogs] error', error)
+  if (logError || !logRow) {
+    if (logError && logError.code !== 'PGRST116') {
+      console.error('[getCheckLogs] logError', logError)
     }
     return { morning: [], evening: [] }
   }
 
-  const morning = data.morning_checked_items || []
-  const evening = data.evening_checked_items || []
+  // チェック項目を取得
+  const { data, error } = await supabase
+    .from('daily_log_check_items')
+    .select('check_item_id, timing')
+    .eq('daily_log_id', logRow.id)
+
+  if (error || !data) {
+    console.error('[getCheckLogs] error', error)
+    return { morning: [], evening: [] }
+  }
+
+  const morning = data.filter((r) => r.timing === 'morning').map((r) => r.check_item_id)
+  const evening = data.filter((r) => r.timing === 'evening').map((r) => r.check_item_id)
 
   console.log('[getCheckLogs] result', {
     morningCount: morning.length,
@@ -117,14 +153,15 @@ export async function getUserCheckItemsCount(userId: string): Promise<number> {
 }
 
 /**
- * 本日の達成率取得（daily_logsの配列カラムから計算）
+ * 本日の達成率取得
+ * daily_log_check_items から check_item_id をユニーク集計して算出する
  */
 export async function getTodayCompletionRate(userId: string, logDate: string) {
   const supabase = await createClient()
 
-  console.log('[getTodayCompletionRate] start', { userId })
+  console.log('[getTodayCompletionRate] start', { userId, logDate })
 
-  // ユーザー選択項目の総数を取得
+  // ユーザー選択項目の総数
   const total = await getUserCheckItemsCount(userId)
 
   if (total === 0) {
@@ -132,27 +169,37 @@ export async function getTodayCompletionRate(userId: string, logDate: string) {
     return { completionRate: 0, checkedCount: 0, totalCount: 0 }
   }
 
-  // daily_logsからチェック済みアイテムを取得
-  const { data, error: fetchError } = await supabase
+  // daily_log_id を取得
+  const { data: logRow, error: logError } = await supabase
     .from('daily_logs')
-    .select('morning_checked_items, evening_checked_items')
+    .select('id')
     .eq('user_id', userId)
     .eq('log_date', logDate)
     .single()
 
-  if (fetchError && fetchError.code !== 'PGRST116') {
-    console.error('[getTodayCompletionRate] fetchError', fetchError)
-    return { error: fetchError.message }
+  if (logError && logError.code !== 'PGRST116') {
+    console.error('[getTodayCompletionRate] logError', logError)
+    return { error: logError.message }
   }
 
-  // 朝と夜のチェック済みアイテムを合算（重複排除）
-  const morningItems = data?.morning_checked_items || []
-  const eveningItems = data?.evening_checked_items || []
-  const checkedItemIds = new Set([...morningItems, ...eveningItems])
-  const checkedCount = checkedItemIds.size
+  if (!logRow) {
+    return { completionRate: 0, checkedCount: 0, totalCount: total }
+  }
+
+  // チェック済みアイテムを取得（朝・夜の重複は check_item_id でユニーク化）
+  const { data: checkItems, error: checkError } = await supabase
+    .from('daily_log_check_items')
+    .select('check_item_id')
+    .eq('daily_log_id', logRow.id)
+
+  if (checkError) {
+    console.error('[getTodayCompletionRate] checkError', checkError)
+    return { error: checkError.message }
+  }
+
+  const checkedCount = new Set(checkItems?.map((r) => r.check_item_id) ?? []).size
 
   const result = calculateCompletionRate(checkedCount, total)
-
   console.log('[getTodayCompletionRate] result', result)
   return result
 }

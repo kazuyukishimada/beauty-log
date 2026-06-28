@@ -1,13 +1,17 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { GripVertical, Save, Sparkles, Scissors, Droplets, Moon, Utensils, Heart, Cloud, AlertTriangle } from 'lucide-react'
+import { GripVertical, Save, Sparkles, Scissors, Droplets, Moon, Utensils, Heart, Cloud, AlertTriangle, Check, Palette } from 'lucide-react'
 import { getUserCheckItems, saveUserCheckItems } from '@/app/actions/check-items'
 import { getUserAllergens, saveUserAllergens } from '@/app/actions/allergen'
+import { THEMES, THEME_LABELS, THEME_COLORS, applyTheme, loadTheme, type Theme } from '@/lib/theme'
+import DeleteAccountSection from './delete-account-section'
+import PlanSection from './plan-section'
+import { cn } from '@/lib/utils'
 import {
   DndContext,
   closestCenter,
@@ -108,6 +112,17 @@ export default function SettingsClient({ initialMasters, initialUserItems, initi
   const [userItems, setUserItems] = useState<UserCheckItem[]>(initialUserItems)
   const [isSaving, setIsSaving] = useState(false)
   const [saveMessage, setSaveMessage] = useState<string | null>(null)
+
+  // テーマ設定
+  const [currentTheme, setCurrentTheme] = useState<Theme>('theme-pink')
+  useEffect(() => {
+    setCurrentTheme(loadTheme())
+  }, [])
+
+  const handleThemeChange = (theme: Theme) => {
+    applyTheme(theme)
+    setCurrentTheme(theme)
+  }
 
   // アレルギー設定
   const [allergenMasters] = useState<AllergenMaster[]>(initialAllergenMasters)
@@ -280,6 +295,9 @@ export default function SettingsClient({ initialMasters, initialUserItems, initi
 
   return (
     <div className="container mx-auto p-6 space-y-6">
+      {/* プラン（無料/有料） */}
+      <PlanSection />
+
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
@@ -560,6 +578,62 @@ export default function SettingsClient({ initialMasters, initialUserItems, initi
           </div>
         </CardContent>
       </Card>
+
+      {/* テーマカラー設定 */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Palette className="w-5 h-5 text-primary" />
+            テーマカラー
+          </CardTitle>
+          <CardDescription>
+            アプリ全体の色味を変更できます
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-wrap gap-4">
+            {THEMES.map((theme) => {
+              const isSelected = currentTheme === theme
+              return (
+                <button
+                  key={theme}
+                  onClick={() => handleThemeChange(theme)}
+                  className={cn(
+                    'flex flex-col items-center gap-2 p-3 rounded-xl border-2 transition-all w-24',
+                    isSelected
+                      ? 'border-foreground bg-muted/50'
+                      : 'border-transparent hover:border-border'
+                  )}
+                  aria-pressed={isSelected}
+                  aria-label={THEME_LABELS[theme]}
+                >
+                  {/* カラーサークル */}
+                  <div className="relative">
+                    <div
+                      className="w-12 h-12 rounded-full shadow-sm"
+                      style={{ background: THEME_COLORS[theme] }}
+                    />
+                    {isSelected && (
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <Check className="w-5 h-5 text-white drop-shadow" />
+                      </div>
+                    )}
+                  </div>
+                  <span className="text-xs font-medium text-center leading-tight">
+                    {THEME_LABELS[theme]}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+          <p className="mt-4 text-xs text-muted-foreground">
+            変更はすぐに反映されます。設定はこのブラウザに保存されます。
+          </p>
+        </CardContent>
+      </Card>
+
+      {/* 退会（アカウント削除） */}
+      <DeleteAccountSection />
     </div>
   )
 }

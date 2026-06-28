@@ -17,8 +17,7 @@ export interface DailyLog {
   weather: string | null
   temperature: number | null
   humidity: number | null
-  morning_checked_items: string[]
-  evening_checked_items: string[]
+  /** daily_log_allergens テーブルから結合して返す allergen_id の配列 */
   allergy_checks: string[]
   created_at: string
   updated_at: string
@@ -41,5 +40,6 @@ export interface DailyLogInput {
   weather: string | null
   temperature: number | null
   humidity: number | null
-  allergy_checks: string[]
+  /** daily_log_allergens に保存する allergen_id の配列 */
+  allergy_check_ids: string[]
 }

@@ -15,6 +15,7 @@ import {
   deleteTreatmentReminder,
 } from '@/app/actions/treatment-reminder'
 import { TREATMENT_CATEGORIES } from '@/lib/constants'
+import PlanLimitBanner from '@/components/plan-limit-banner'
 
 interface Salon {
   id: string
@@ -144,6 +145,7 @@ export function RemindersSection({
           </Button>
         </CardHeader>
         <CardContent className="space-y-4">
+          <PlanLimitBanner resource="reminders" used={reminders.length} />
           {reminders.length > 0 ? (
             <div className="space-y-2 max-h-96 overflow-y-auto">
               {reminders.map((r) => (

@@ -13,6 +13,7 @@ import {
   deleteSalon,
 } from '@/app/actions/salon'
 import { TREATMENT_CATEGORIES } from '@/lib/constants'
+import PlanLimitBanner from '@/components/plan-limit-banner'
 
 interface Salon {
   id: string
@@ -128,6 +129,7 @@ export function SalonsSection({
           </Button>
         </CardHeader>
         <CardContent className="space-y-4">
+          <PlanLimitBanner resource="salons" used={salons.length} />
           {salons.length > 0 ? (
             <div className="space-y-2 max-h-96 overflow-y-auto">
               {salons.map((salon) => (

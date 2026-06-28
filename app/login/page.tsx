@@ -13,9 +13,9 @@ import { logout } from '@/app/actions/auth'
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ force?: string }>
+  searchParams: Promise<{ force?: string; message?: string; error?: string }>
 }) {
-  const { force } = await searchParams
+  const { force, message, error } = await searchParams
   const supabase = await createClient()
   const {
     data: { user },
@@ -60,7 +60,7 @@ export default async function LoginPage({
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <LoginForm />
+          <LoginForm message={message} errorMessage={error} />
         </CardContent>
       </Card>
     </main>

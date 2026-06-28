@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import DailyLogForm from './daily-log-form'
 import { getDailyLog, getDailyLogsByMonth } from '@/app/actions/daily-log'
 import { BeautyExpenseSection } from '../beauty-expense/beauty-expense-section'
+import type { CosmeticProduct } from '@/types/cosmetic-product'
 
 interface BeautyExpense {
   id: string
@@ -26,6 +27,7 @@ interface DailyLogSectionProps {
   initialExpenses?: BeautyExpense[]
   currentMonth?: number
   userAllergens?: AllergenItem[]
+  activeProducts?: CosmeticProduct[]
 }
 
 function getCacheKey(date: Date): string {
@@ -37,6 +39,7 @@ export function DailyLogSection({
   initialExpenses = [],
   currentMonth: initialMonthNum,
   userAllergens = [],
+  activeProducts = [],
 }: DailyLogSectionProps) {
   const [selectedDate, setSelectedDate] = useState<Date | null>(null)
   const [logDates, setLogDates] = useState<string[]>(initialLogDates)
@@ -218,6 +221,7 @@ export function DailyLogSection({
               selectedDate={selectedDate}
               initialData={selectedLogData}
               userAllergens={userAllergens}
+              activeProducts={activeProducts}
               onClose={handleFormClose}
               onSave={handleFormSave}
             />

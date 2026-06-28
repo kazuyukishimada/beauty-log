@@ -76,6 +76,25 @@ export const EXPENSE_CATEGORY_COLORS: Record<string, string> = {
 }
 
 /**
+ * コスメカテゴリ
+ */
+export const COSMETIC_CATEGORIES = [
+  { value: 'skincare', label: 'スキンケア' },
+  { value: 'haircare', label: 'ヘアケア' },
+  { value: 'makeup', label: 'メイク' },
+  { value: 'body', label: 'ボディケア' },
+  { value: 'other', label: 'その他' },
+] as const
+
+export const COSMETIC_CATEGORY_LABELS: Record<string, string> = {
+  skincare: 'スキンケア',
+  haircare: 'ヘアケア',
+  makeup: 'メイク',
+  body: 'ボディケア',
+  other: 'その他',
+}
+
+/**
  * フォールバック用カラーパレット
  */
 export const CHART_FALLBACK_COLORS = [

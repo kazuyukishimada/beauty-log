@@ -31,7 +31,12 @@ export async function loginUser(email: string, password: string) {
 /**
  * サインアップ
  */
-export async function signupUser(email: string, password: string, name: string) {
+export async function signupUser(
+  email: string,
+  password: string,
+  name: string,
+  emailRedirectTo?: string
+) {
   const supabase = await createClient()
   const { error } = await supabase.auth.signUp({
     email,
@@ -40,6 +45,7 @@ export async function signupUser(email: string, password: string, name: string) 
       data: {
         name: name,
       },
+      emailRedirectTo,
     },
   })
   
@@ -56,10 +62,41 @@ export async function signupUser(email: string, password: string, name: string) 
 export async function logoutUser() {
   const supabase = await createClient()
   const { error } = await supabase.auth.signOut()
-  
+
   if (error) {
     return { error: error.message }
   }
-  
+
+  return { success: true }
+}
+
+/**
+ * パスワードリセットメールを送信
+ * redirectTo には /auth/callback を指定し、コールバックで /reset-password へ遷移させる。
+ */
+export async function sendPasswordResetEmail(email: string, redirectTo: string) {
+  const supabase = await createClient()
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo,
+  })
+
+  if (error) {
+    return { error: error.message }
+  }
+
+  return { success: true }
+}
+
+/**
+ * ログイン中ユーザーのパスワードを更新（リセットフローの最終ステップ）
+ */
+export async function updateUserPassword(password: string) {
+  const supabase = await createClient()
+  const { error } = await supabase.auth.updateUser({ password })
+
+  if (error) {
+    return { error: error.message }
+  }
+
   return { success: true }
 }

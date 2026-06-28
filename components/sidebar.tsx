@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Home, Settings, X, LineChart, Scissors, Wallet, LogOut, User } from 'lucide-react'
+import { Home, Settings, X, LineChart, Scissors, Wallet, LogOut, User, Package } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { useTransition } from 'react'
@@ -20,7 +20,7 @@ export default function Sidebar({ isOpen, onClose, userEmail }: SidebarProps) {
 
   const navItems = [
     {
-      title: 'Home',
+      title: 'ホーム',
       href: '/home',
       icon: Home,
     },
@@ -35,12 +35,17 @@ export default function Sidebar({ isOpen, onClose, userEmail }: SidebarProps) {
       icon: Wallet,
     },
     {
-      title: 'Report',
+      title: 'コスメ管理',
+      href: '/cosmetics',
+      icon: Package,
+    },
+    {
+      title: '分析レポート',
       href: '/report',
       icon: LineChart,
     },
     {
-      title: 'Settings',
+      title: '設定',
       href: '/settings',
       icon: Settings,
     },

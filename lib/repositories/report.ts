@@ -2,11 +2,12 @@ import { createClient } from '@/lib/supabase/server'
 import type { DailyLog } from '@/types/daily-log'
 import type { BeautyExpense } from '@/types/beauty-expense'
 import type { DailyCompletionRate, MonthlySummaryData } from '@/types/report'
-import { calculateDailyCompletionRates } from '@/lib/services/checklist-service'
+import { calculateCompletionRate } from '@/lib/services/checklist-service'
 import { calculateExpenseSummary, calculateMonthlySummary } from '@/lib/services/report-service'
 
 /**
- * 月内の日別チェックリスト達成率を取得（daily_logsの配列カラムから計算）
+ * 月内の日別チェックリスト達成率を取得
+ * daily_log_check_items テーブルから集計する
  */
 export async function getMonthlyCompletionRates(
   userId: string,
@@ -26,24 +27,53 @@ export async function getMonthlyCompletionRates(
     .eq('user_id', userId)
 
   const total = totalCount || 0
+  if (total === 0) return []
 
-  if (total === 0) {
-    return []
-  }
-
-  // 月内のdaily_logsからチェック済みアイテムを取得
-  const { data: dailyLogs, error } = await supabase
+  // 月内の daily_logs を取得（id と log_date が必要）
+  const { data: dailyLogs, error: logsError } = await supabase
     .from('daily_logs')
-    .select('log_date, morning_checked_items, evening_checked_items')
+    .select('id, log_date')
     .eq('user_id', userId)
     .gte('log_date', startDate)
     .lte('log_date', endDate)
 
-  if (error || !dailyLogs) {
-    return []
+  if (logsError || !dailyLogs || dailyLogs.length === 0) return []
+
+  const dailyLogIds = dailyLogs.map((l) => l.id)
+  const logDateById = Object.fromEntries(dailyLogs.map((l) => [l.id, l.log_date]))
+
+  // チェック項目を一括取得
+  const { data: checkItems, error: checkError } = await supabase
+    .from('daily_log_check_items')
+    .select('daily_log_id, check_item_id')
+    .in('daily_log_id', dailyLogIds)
+
+  if (checkError) return []
+
+  // daily_log_id ごとに check_item_id をユニーク集計
+  const checkedByLog = new Map<string, Set<string>>()
+  for (const row of checkItems ?? []) {
+    if (!checkedByLog.has(row.daily_log_id)) {
+      checkedByLog.set(row.daily_log_id, new Set())
+    }
+    checkedByLog.get(row.daily_log_id)!.add(row.check_item_id)
   }
 
-  return calculateDailyCompletionRates(dailyLogs, total)
+  // 達成率を計算（1件以上チェックがある日のみ）
+  const results: DailyCompletionRate[] = []
+  for (const [logId, checkedSet] of checkedByLog) {
+    const checkedCount = checkedSet.size
+    if (checkedCount === 0) continue
+    const { completionRate } = calculateCompletionRate(checkedCount, total)
+    results.push({
+      date: logDateById[logId],
+      rate: completionRate,
+      checkedCount,
+      totalCount: total,
+    })
+  }
+
+  return results.sort((a, b) => a.date.localeCompare(b.date))
 }
 
 /**
