@@ -13,7 +13,21 @@ import { headers } from 'next/headers'
 /**
  * リクエストヘッダーからオリジン（例: https://example.com）を取得
  */
+/**
+ * 確認メール・パスワード再設定メールのリンク先に使うオリジン。
+ *
+ * リクエストの Origin / Host ヘッダは送信者が書き換えられるため、
+ * 本番では NEXT_PUBLIC_SITE_URL（例: https://beauty-log.example.com）を必ず使う。
+ * 未設定のときだけ、開発環境に限ってヘッダから組み立てる。
+ */
 async function getOrigin() {
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL
+  if (siteUrl) return siteUrl.replace(/\/$/, '')
+
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('NEXT_PUBLIC_SITE_URL が設定されていません')
+  }
+
   const h = await headers()
   const origin = h.get('origin')
   if (origin) return origin
