@@ -7,6 +7,7 @@ import { ConditionTrend } from './condition-trend'
 import { LifestyleTrend } from './lifestyle-trend'
 import { ExpenseChart } from './expense-chart'
 import { MonthlySummary } from './monthly-summary'
+import { ProductCorrelationCard } from './product-correlation'
 import {
   getMonthlyCompletionRates,
   getMonthlyDailyLogs,
@@ -149,6 +150,9 @@ export default function ReportClient({
           <ExpenseChart summary={expenseSummary} grandTotal={grandTotal} />
         </>
       )}
+
+      {/* コスメ相関分析（月に依存しないため月ナビの外側に置く） */}
+      <ProductCorrelationCard />
     </div>
   )
 }

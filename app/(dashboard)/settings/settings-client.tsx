@@ -11,6 +11,7 @@ import { getUserAllergens, saveUserAllergens } from '@/app/actions/allergen'
 import { THEMES, THEME_LABELS, THEME_COLORS, applyTheme, loadTheme, type Theme } from '@/lib/theme'
 import DeleteAccountSection from './delete-account-section'
 import PlanSection from './plan-section'
+import ExportSection from './export-section'
 import { cn } from '@/lib/utils'
 import {
   DndContext,
@@ -633,6 +634,8 @@ export default function SettingsClient({ initialMasters, initialUserItems, initi
       </Card>
 
       {/* 退会（アカウント削除） */}
+      <ExportSection />
+
       <DeleteAccountSection />
     </div>
   )
