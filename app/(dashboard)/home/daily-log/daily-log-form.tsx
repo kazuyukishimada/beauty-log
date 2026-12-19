@@ -18,6 +18,7 @@ import { Accordion, AccordionItem } from '@/components/ui/accordion'
 import { SkinConditionSection } from './skin-condition-section'
 import { LifestyleSection } from './lifestyle-section'
 import { EnvironmentSection } from './environment-section'
+import { FEATURES } from '@/lib/features'
 import { MemoSection } from './memo-section'
 import { AllergySection } from './allergy-section'
 import { UsedProductsSection } from './used-products-section'
@@ -337,18 +338,20 @@ export default function DailyLogForm({
               </AccordionItem>
             )}
 
-            <AccordionItem title="🌤️ 環境（天気・気温・湿度）">
-              <div className="space-y-6 pt-2">
-                <EnvironmentSection
-                  weather={weather}
-                  setWeather={setWeather}
-                  temperature={temperature}
-                  setTemperature={setTemperature}
-                  humidity={humidity}
-                  setHumidity={setHumidity}
-                />
-              </div>
-            </AccordionItem>
+            {FEATURES.weatherInput && (
+              <AccordionItem title="🌤️ 環境（天気・気温・湿度）">
+                <div className="space-y-6 pt-2">
+                  <EnvironmentSection
+                    weather={weather}
+                    setWeather={setWeather}
+                    temperature={temperature}
+                    setTemperature={setTemperature}
+                    humidity={humidity}
+                    setHumidity={setHumidity}
+                  />
+                </div>
+              </AccordionItem>
+            )}
 
             {activeProducts.length > 0 && (
               <AccordionItem title="💄 使用したコスメ">

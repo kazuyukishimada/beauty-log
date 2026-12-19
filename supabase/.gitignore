@@ -1,0 +1,8 @@
+# Supabase CLI のローカル状態（プロジェクトIDや接続先を含むためコミットしない）
+.branches
+.temp
+
+# dotenvx
+.env.keys
+.env.local
+.env.*.local

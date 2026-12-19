@@ -24,6 +24,7 @@ export async function createTreatmentReminder(formData: FormData) {
   const reservationDate = formData.get('reservationDate') as string
   const salonId = formData.get('salonId') as string | null
   const memo = formData.get('memo') as string | null
+  const notifyByEmail = formData.get('notifyByEmail') !== 'false'
 
   if (!title || !category || !reservationDate) {
     return { error: 'タイトル・カテゴリ・予約日は必須です' }
@@ -35,6 +36,7 @@ export async function createTreatmentReminder(formData: FormData) {
     reservation_date: reservationDate,
     salon_id: salonId || null,
     memo: memo || null,
+    notify_by_email: notifyByEmail,
   })
 }
 
