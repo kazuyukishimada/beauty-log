@@ -35,6 +35,8 @@ interface TreatmentReminder {
   reservation_date: string
   memo: string | null
   is_done: boolean
+  notify_by_email: boolean
+  notified_at: string | null
 }
 
 interface BeautyTreatmentsClientProps {
