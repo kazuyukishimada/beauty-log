@@ -19,6 +19,7 @@ export async function createTreatmentReminder(
       category: input.category,
       reservation_date: input.reservation_date,
       memo: input.memo ?? null,
+      notify_by_email: input.notify_by_email ?? true,
       is_done: false,
     })
     .select()
