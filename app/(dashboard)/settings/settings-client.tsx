@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { GripVertical, Save, Sparkles, Scissors, Droplets, Moon, Utensils, Heart, Cloud, AlertTriangle, Check, Palette } from 'lucide-react'
 import { getUserCheckItems, saveUserCheckItems } from '@/app/actions/check-items'
+import { FEATURES } from '@/lib/features'
 import { getUserAllergens, saveUserAllergens } from '@/app/actions/allergen'
 import { THEMES, THEME_LABELS, THEME_COLORS, applyTheme, loadTheme, type Theme } from '@/lib/theme'
 import DeleteAccountSection from './delete-account-section'
@@ -557,15 +558,17 @@ export default function SettingsClient({ initialMasters, initialUserItems, initi
                 </p>
               </div>
             </div>
-            <div className="flex items-start gap-3 p-3 rounded-lg bg-muted/50 md:col-span-2">
-              <Cloud className="w-5 h-5 text-gray-500 mt-0.5" />
-              <div>
-                <h4 className="text-sm font-medium">天気・気温・湿度</h4>
-                <p className="text-xs text-muted-foreground">
-                  外部環境データの記録（天気、気温℃、湿度%）
-                </p>
+            {FEATURES.weatherInput && (
+              <div className="flex items-start gap-3 p-3 rounded-lg bg-muted/50 md:col-span-2">
+                <Cloud className="w-5 h-5 text-gray-500 mt-0.5" />
+                <div>
+                  <h4 className="text-sm font-medium">天気・気温・湿度</h4>
+                  <p className="text-xs text-muted-foreground">
+                    外部環境データの記録（天気、気温℃、湿度%）
+                  </p>
+                </div>
               </div>
-            </div>
+            )}
             <div className="flex items-start gap-3 p-3 rounded-lg bg-muted/50 md:col-span-2">
               <AlertTriangle className="w-5 h-5 text-amber-500 mt-0.5" />
               <div>
