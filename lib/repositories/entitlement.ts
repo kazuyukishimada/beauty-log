@@ -46,7 +46,14 @@ export async function getCurrentPlan(): Promise<CurrentPlan | null> {
 /** enforce 系の戻り値: 成功なら userId/plan、失敗なら error */
 export type EntitlementResult =
   | { ok: true; userId: string; plan: UserPlan }
-  | { ok: false; error: string }
+  | { ok: false; error: string; reason: EntitlementDenyReason }
+
+/** 拒否理由（呼び出し側での出し分け用） */
+export type EntitlementDenyReason =
+  | 'unauthenticated'
+  | 'premium_required'
+  | 'limit_reached'
+  | 'check_failed'
 
 /**
  * 有料限定機能の利用可否をサーバー側で判定する。
@@ -54,10 +61,10 @@ export type EntitlementResult =
  */
 export async function requireFeature(feature: PremiumFeature): Promise<EntitlementResult> {
   const current = await getCurrentPlan()
-  if (!current) return { ok: false, error: '認証が必要です' }
+  if (!current) return { ok: false, error: '認証が必要です', reason: 'unauthenticated' }
 
   if (!canUseFeature(current.plan, feature)) {
-    return { ok: false, error: 'この機能は有料プラン限定です' }
+    return { ok: false, error: 'この機能は有料プラン限定です', reason: 'premium_required' }
   }
   return { ok: true, userId: current.userId, plan: current.plan }
 }
@@ -69,7 +76,7 @@ export async function requireFeature(feature: PremiumFeature): Promise<Entitleme
  */
 export async function enforceLimit(resource: LimitResource): Promise<EntitlementResult> {
   const current = await getCurrentPlan()
-  if (!current) return { ok: false, error: '認証が必要です' }
+  if (!current) return { ok: false, error: '認証が必要です', reason: 'unauthenticated' }
 
   const limit = limitFor(current.plan, resource)
   // 無制限プランは即許可
@@ -82,13 +89,14 @@ export async function enforceLimit(resource: LimitResource): Promise<Entitlement
     .eq('user_id', current.userId)
 
   if (error) {
-    return { ok: false, error: '上限チェックに失敗しました' }
+    return { ok: false, error: '上限チェックに失敗しました', reason: 'check_failed' }
   }
 
   if ((count ?? 0) >= limit) {
     return {
       ok: false,
       error: `無料プランでは${RESOURCE_LABELS[resource]}は${limit}件までです。有料プランにアップグレードすると無制限になります。`,
+      reason: 'limit_reached',
     }
   }
 
