@@ -7,7 +7,8 @@ import type { UserPlan } from '@/types/profile'
  * 実際の判定（DB 参照を伴う enforce 系）は lib/repositories/entitlement.ts に置く。
  *
  * 料金設計:
- *  - 無料: 化粧品10件 / サロン5件 / リマインダー3件 / 閲覧は直近3ヶ月 / 相関分析・エクスポート不可
+ *  - 無料: 化粧品30件 / サロン5件 / リマインダー3件 / 閲覧は直近3ヶ月 / 相関分析・エクスポート不可
+ *    （化粧品は毎日の記録で選ぶものなので、記録継続を妨げないよう上限を緩めている）
  *  - 有料: 各種上限なし / 全期間閲覧 / 相関分析・エクスポート可
  */
 
@@ -30,7 +31,7 @@ export interface PlanLimits {
 
 export const PLAN_LIMITS: Record<UserPlan, PlanLimits> = {
   free: {
-    cosmetics: 10,
+    cosmetics: 30,
     salons: 5,
     reminders: 3,
     historyMonths: 3,
