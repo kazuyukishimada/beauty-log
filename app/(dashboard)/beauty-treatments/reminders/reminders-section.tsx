@@ -31,6 +31,8 @@ interface TreatmentReminder {
   reservation_date: string
   memo: string | null
   is_done: boolean
+  notify_by_email: boolean
+  notified_at: string | null
 }
 
 interface RemindersSectionProps {
@@ -52,6 +54,7 @@ export function RemindersSection({
   const [reservationDate, setReservationDate] = useState('')
   const [salonId, setSalonId] = useState('')
   const [memo, setMemo] = useState('')
+  const [notifyByEmail, setNotifyByEmail] = useState(true)
 
   const refreshReminders = async () => {
     const data = await getTreatmentReminders()
@@ -64,6 +67,7 @@ export function RemindersSection({
     setReservationDate('')
     setSalonId('')
     setMemo('')
+    setNotifyByEmail(true)
     setErrorMessage(null)
   }
 
@@ -77,6 +81,7 @@ export function RemindersSection({
     formData.set('reservationDate', reservationDate)
     if (salonId) formData.set('salonId', salonId)
     if (memo) formData.set('memo', memo)
+    formData.set('notifyByEmail', notifyByEmail ? 'true' : 'false')
 
     startTransition(async () => {
       const result = await createTreatmentReminder(formData)
@@ -185,6 +190,11 @@ export function RemindersSection({
                     {r.memo && (
                       <p className="text-xs text-muted-foreground">{r.memo}</p>
                     )}
+                    {r.notify_by_email && !r.is_done && (
+                      <p className="text-xs text-muted-foreground">
+                        {r.notified_at ? '📧 お知らせメール送信済み' : '📧 前日にメールでお知らせ'}
+                      </p>
+                    )}
                   </div>
                   <button
                     type="button"
@@ -284,6 +294,17 @@ export function RemindersSection({
                       onChange={(e) => setMemo(e.target.value)}
                     />
                   </div>
+
+                  <label className="flex items-center gap-2 text-sm" htmlFor="reminderNotify">
+                    <input
+                      id="reminderNotify"
+                      type="checkbox"
+                      className="h-4 w-4"
+                      checked={notifyByEmail}
+                      onChange={(e) => setNotifyByEmail(e.target.checked)}
+                    />
+                    予約日の前日にメールでお知らせする
+                  </label>
 
                   {errorMessage && (
                     <p className="text-sm text-red-500">{errorMessage}</p>

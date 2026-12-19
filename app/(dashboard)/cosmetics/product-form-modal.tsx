@@ -12,7 +12,7 @@ import type { CosmeticProduct } from '@/types/cosmetic-product'
 
 interface ProductFormModalProps {
   initialData?: CosmeticProduct
-  onSubmit: (formData: FormData) => Promise<void>
+  onSubmit: (formData: FormData) => void | Promise<void>
   onClose: () => void
   isPending: boolean
   errorMessage: string | null
@@ -100,7 +100,7 @@ export function ProductFormModal({
                 <select
                   id="productCategory"
                   value={category}
-                  onChange={(e) => setCategory(e.target.value)}
+                  onChange={(e) => setCategory(e.target.value as typeof category)}
                   className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 >
                   {COSMETIC_CATEGORIES.map((cat) => (

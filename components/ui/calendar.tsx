@@ -30,7 +30,7 @@ function CustomMonthCaption({ calendarMonth }: MonthCaptionProps) {
   const ctx = React.useContext(PickerContext)
   const { goToMonth, previousMonth, nextMonth } = useDayPicker()
 
-  if (!ctx) return null
+  if (!ctx) return <></>
 
   const { pickerOpen, setPickerOpen, pickerYear, setPickerYear } = ctx
   const currentDate = calendarMonth.date
@@ -165,7 +165,7 @@ function CustomMonthCaption({ calendarMonth }: MonthCaptionProps) {
 // MonthCaption でナビゲーションを完結させるため、デフォルトの Nav は非表示にする
 
 function CustomNav(_props: NavProps) {
-  return null
+  return <></>
 }
 
 // ─── Calendar ───────────────────────────────────────────────
